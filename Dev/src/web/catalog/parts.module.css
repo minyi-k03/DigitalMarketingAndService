@@ -5,7 +5,7 @@
   place-items: center;
   object-fit: cover;
   background: var(--color-canvas-soft);
-  border: 1px solid var(--color-hairline);
+  border: 1px solid rgba(0, 0, 0, 0.06);
   color: var(--color-ink-muted);
   font-weight: 700;
 }
@@ -22,6 +22,37 @@
   height: 56px;
   border-radius: var(--radius-lg);
   font-size: 22px;
+}
+
+/* 이니셜 타일 전용 스티커 팔레트 연한 톤 (DESIGN-notion) */
+.tone_sky {
+  background: #eaf4fd;
+  color: #0d5ea6;
+}
+
+.tone_purple {
+  background: #f3ebfd;
+  color: #4b2673;
+}
+
+.tone_teal {
+  background: #e7f5f4;
+  color: #146663;
+}
+
+.tone_orange {
+  background: #fff1e6;
+  color: var(--color-accent-orange-deep);
+}
+
+.tone_green {
+  background: #e8f6ec;
+  color: #0b6b21;
+}
+
+.tone_pink {
+  background: #ffeaf6;
+  color: #8c1d63;
 }
 
 /* 문서에 오류·경고 전용 색이 없어 스티커 팔레트의 주황·초록을 쓴다. 강도는 채움 → 옅은 채움 → 옅은 초록 순이고, 글자(상·중·하)로도 구분한다 */

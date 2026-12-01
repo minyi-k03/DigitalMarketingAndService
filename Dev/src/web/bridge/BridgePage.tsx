@@ -156,7 +156,10 @@ function BridgeBody({ view, backTo }: { view: BridgeView; backTo: string }) {
           );
         }
         return (
-          <section key={section} className={styles.section}>
+          <section key={section} className={`${styles.section} ${styles.actionCard}`}>
+            {view.mode === 'REENTRY' ? (
+              <h2 className={styles.actionTitle}>해지 페이지로 이동</h2>
+            ) : null}
             {target ? (
               <EscapeLinkAction target={target} />
             ) : (
@@ -215,7 +218,10 @@ function BackupSection({ view }: { view: BridgeView }) {
 function GuideSection({ view, note }: { view: BridgeView; note: string | null }) {
   return (
     <section className={styles.section}>
-      <h2 className={styles.heading}>해지 방법</h2>
+      <div className={styles.guideHead}>
+        <h2 className={styles.heading}>해지 방법</h2>
+        <span className={styles.verified}>{view.lastVerifiedAt} 확인</span>
+      </div>
       {note ? <p className={styles.hint}>{note}</p> : null}
       <ol className={styles.steps}>
         {view.escapeGuideSteps.map((step, index) => (
@@ -223,7 +229,6 @@ function GuideSection({ view, note }: { view: BridgeView; note: string | null })
           <li key={`${index}-${step}`}>{step}</li>
         ))}
       </ol>
-      <p className={styles.verified}>{view.lastVerifiedAt} 확인</p>
     </section>
   );
 }
@@ -279,9 +284,14 @@ function ReasonSection({
             disabled={select.isPending || select.isSuccess}
             onClick={() => choose(reason)}
           >
-            {select.isPending && select.variables === reason
-              ? '이동하는 중…'
-              : exitReasonLabel(reason)}
+            <span>
+              {select.isPending && select.variables === reason
+                ? '이동하는 중…'
+                : exitReasonLabel(reason)}
+            </span>
+            <span className={styles.reasonChevron} aria-hidden="true">
+              ›
+            </span>
           </button>
         ))}
       </div>

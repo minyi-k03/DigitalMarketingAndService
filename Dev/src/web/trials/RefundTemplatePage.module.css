@@ -9,6 +9,12 @@
   padding: var(--space-lg) var(--space-md) var(--space-xxl);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: pageEnter var(--t-ui) var(--ease-out);
+  }
+}
+
 .back {
   display: inline-flex;
   align-items: center;
@@ -30,9 +36,20 @@
   letter-spacing: -0.625px;
 }
 
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas-soft);
+}
+
 .note {
   color: var(--color-ink-secondary);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -53,32 +70,64 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   width: 100%;
-  padding: var(--space-md);
+  padding: var(--space-lg);
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
 }
 
-.heading {
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.33;
-  letter-spacing: -0.25px;
+/* 한국어 · English 세그먼트 탭 (와이어프레임 #4) */
+.langTabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-canvas-soft);
+}
+
+.langTab {
+  min-height: var(--tap-target);
+  padding: 4px 18px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-ink-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--t-hover) ease,
+    color var(--t-hover) ease,
+    transform var(--t-press) var(--ease-out);
+}
+
+.langTab:active {
+  transform: scale(0.96);
+}
+
+.langTab[aria-selected='true'] {
+  background: var(--color-ink-secondary);
+  color: var(--color-on-primary);
+  font-weight: 600;
 }
 
 /* 줄바꿈과 빈칸 [ ]을 그대로 보여 준다. 긴 줄은 접는다 */
 .text {
   margin: 0;
-  padding: var(--space-sm);
+  padding: var(--space-md);
   border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-xs);
-  background: var(--color-canvas-soft);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   color: var(--color-ink);
   font-family: inherit;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.65;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -88,4 +137,15 @@
   color: var(--color-ink-muted);
   font-size: 14px;
   line-height: 1.5;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0.01;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

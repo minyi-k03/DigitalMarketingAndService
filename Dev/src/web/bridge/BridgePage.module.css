@@ -4,9 +4,15 @@
   align-items: flex-start;
   gap: var(--space-md);
   width: 100%;
-  max-width: 640px;
+  max-width: 540px;
   margin: 0 auto;
   padding: var(--space-lg) var(--space-md) var(--space-xxl);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: pageEnter var(--t-ui) var(--ease-out);
+  }
 }
 
 .back {
@@ -34,28 +40,30 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-xxs);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
 }
 
 .name {
   max-width: 100%;
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 700;
   line-height: 1.23;
-  letter-spacing: -0.625px;
+  letter-spacing: -0.5px;
   overflow-wrap: anywhere;
 }
 
 .callout {
   width: 100%;
   padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-hairline);
   border-radius: var(--radius-md);
   /* 안내용이라 경고색 없이 중립 표면을 쓴다 (DESIGN-notion: 스티커 팔레트로 구조를 칠하지 않는다) */
-  background: var(--color-canvas-soft);
+  background: var(--color-surface);
   color: var(--color-ink-secondary);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -77,6 +85,31 @@
   background: var(--color-surface);
 }
 
+.actionCard {
+  padding: var(--space-lg) var(--space-md);
+  box-shadow: var(--shadow-soft);
+}
+
+.actionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.guideHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .section {
+    animation: sectionReveal 200ms var(--ease-out);
+  }
+}
+
 .heading {
   font-size: 18px;
   font-weight: 700;
@@ -90,27 +123,75 @@
   line-height: 1.5;
 }
 
-.list,
-.steps {
+.list {
   margin: 0;
   padding-left: 1.25em;
   font-size: 15px;
   line-height: 1.6;
 }
 
-.list li,
-.steps li {
+.list li {
   padding-left: var(--space-xxs);
   overflow-wrap: anywhere;
 }
 
+/* 세로 연결선이 있는 1-2-3 단계 리스트 (와이어프레임 #5-A, #5-C) */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: bridge-step;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.steps li {
+  counter-increment: bridge-step;
+  position: relative;
+  padding-left: 34px;
+  overflow-wrap: anywhere;
+}
+
+.steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 26px;
+  bottom: -10px;
+  width: 2px;
+  background: var(--color-hairline);
+}
+
+.steps li::before {
+  content: counter(bridge-step);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: #eaf4fd;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .verified {
+  padding: 2px 8px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-canvas-soft);
   color: var(--color-ink-muted);
-  font-size: 13px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-/* 사유 버튼은 터치 영역 44px 이상, 누르면 바로 이동한다 */
+/* 사유 버튼은 알약형 풀와이드 (와이어프레임 #5-A) */
 .reasons {
   display: flex;
   flex-direction: column;
@@ -120,20 +201,52 @@
 .reason {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
   min-height: var(--tap-target);
-  padding: 4px var(--space-md);
+  padding: 8px var(--space-md);
   border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
   color: var(--color-ink);
   font-family: inherit;
-  font-size: 16px;
+  font-size: 15px;
+  font-weight: 500;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color var(--t-hover) ease,
+    background-color var(--t-hover) ease,
+    box-shadow var(--t-hover) ease,
+    transform var(--t-press) var(--ease-out);
+}
+
+.reasonChevron {
+  flex: none;
+  color: var(--color-ink-faint);
+  font-size: 20px;
+  line-height: 1;
+  transition:
+    transform var(--t-hover) var(--ease-out),
+    color var(--t-hover) ease;
 }
 
 .reason:active:not(:disabled) {
   border-color: var(--color-primary);
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reason:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    background: #f5fafe;
+    box-shadow: var(--shadow-soft);
+  }
+
+  .reason:hover:not(:disabled) .reasonChevron {
+    color: var(--color-primary);
+    transform: translateX(2px);
+  }
 }
 
 .reason:disabled,
@@ -145,22 +258,33 @@
 .handoff {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-canvas-soft);
 }
 
 .handoffTitle {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.handoffRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
 }
 
 .url {
-  width: 100%;
+  flex: 1 1 12em;
+  min-width: 0;
   min-height: var(--tap-target);
   padding: 4px var(--space-sm);
   border: 1px solid var(--color-field-border);
   /* 입력 칸은 알약 모양이 아니라 4px로 좁게 둔다 (DESIGN-notion text-input) */
   border-radius: var(--radius-xs);
-  background: var(--color-canvas-soft);
+  background: var(--color-surface);
   color: var(--color-ink);
   font-family: inherit;
   font-size: 14px;
@@ -175,7 +299,29 @@
 }
 
 .reportActions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-xs);
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0.01;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sectionReveal {
+  from {
+    opacity: 0.01;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

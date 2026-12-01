@@ -4,6 +4,24 @@
   gap: var(--space-xs);
 }
 
+/* 와이어프레임 #3 카드 우측 행동 컬럼: 위 주요 버튼 + 아래 보조 버튼 나열 */
+.cardActions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-xs);
+}
+
+.secondaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.secondaryRow > * {
+  flex: 1 1 auto;
+}
+
 /* 글자만 있는 보조 행동. 터치 영역은 유지한다 */
 .quiet {
   min-height: var(--tap-target);

@@ -1,7 +1,10 @@
-/* 문서의 hero-band: 인디고 "night" 밴드는 화면 전체에서 이 한 곳에만 쓴다. 비로그인일 때만 보이는 낮은 띠다 */
+/* 문서의 hero-band: 컨테이너 안쪽 둥근 인디고 히어로 카드 (와이어프레임 #1 + DESIGN-notion) */
 .intro {
+  border-radius: var(--radius-xl);
   background: var(--color-secondary);
   color: var(--color-on-primary);
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
 }
 
 .introInner {
@@ -9,22 +12,26 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md) var(--space-lg);
-  width: 100%;
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: var(--space-lg) var(--space-md);
+  gap: var(--space-md) var(--space-xl);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+@media (min-width: 720px) {
+  .introInner {
+    padding: var(--space-xxl) var(--space-xl);
+  }
 }
 
 .introText {
   flex: 1 1 18em;
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  align-items: flex-start;
+  gap: var(--space-sm);
 }
 
 .introTitle {
-  font-size: clamp(24px, 5vw, 32px);
+  font-size: clamp(24px, 5vw, 34px);
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.035em;
@@ -33,6 +40,91 @@
 .introLead {
   font-size: 15px;
   line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.introAction {
+  margin-top: var(--space-xxs);
+}
+
+/* 장식용 스티커 타일 묶음: PC/태블릿에서만 보이고, 모바일 높이는 낮게 유지한다 */
+.stickers {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .stickers {
+    display: grid;
+    grid-template-columns: repeat(2, 52px);
+    gap: var(--space-xs);
+    padding: var(--space-xs);
+  }
+}
+
+.sticker {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.25px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+
+.stickerSky {
+  background: var(--color-accent-sky);
+  color: #0b2c4d;
+  transform: rotate(-4deg);
+}
+
+.stickerPurple {
+  background: var(--color-accent-purple);
+  color: var(--color-accent-purple-deep);
+  transform: rotate(5deg);
+}
+
+.stickerGreen {
+  background: var(--color-accent-green);
+  color: var(--color-on-primary);
+  transform: rotate(3deg);
+}
+
+.stickerOrange {
+  background: var(--color-accent-orange);
+  color: var(--color-on-primary);
+  transform: rotate(-5deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .introTitle {
+    animation: heroRise var(--t-enter) var(--ease-out) both;
+  }
+
+  .introLead {
+    animation: heroRise var(--t-enter) var(--ease-out) 50ms both;
+  }
+
+  .introAction {
+    animation: heroRise var(--t-enter) var(--ease-out) 100ms both;
+  }
+
+  .stickerSky {
+    animation: stickerFloatA 5.5s ease-in-out infinite;
+  }
+
+  .stickerPurple {
+    animation: stickerFloatB 6.2s ease-in-out infinite;
+  }
+
+  .stickerGreen {
+    animation: stickerFloatB 6.8s ease-in-out infinite;
+  }
+
+  .stickerOrange {
+    animation: stickerFloatA 5.9s ease-in-out infinite;
+  }
 }
 
 .page {
@@ -43,6 +135,12 @@
   max-width: var(--container-max);
   margin: 0 auto;
   padding: var(--space-lg) var(--space-md) var(--space-xxl);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: pageEnter var(--t-ui) var(--ease-out);
+  }
 }
 
 .filters {
@@ -59,19 +157,34 @@
 }
 
 .search {
+  position: relative;
   width: 100%;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  color: var(--color-ink-faint);
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .input {
   width: 100%;
   min-height: var(--tap-target);
-  padding: 6px var(--space-sm);
+  padding: 6px var(--space-sm) 6px 38px;
   border: 1px solid var(--color-field-border);
   border-radius: var(--radius-xs);
   background: var(--color-surface);
   color: var(--color-ink);
   font: inherit;
   font-size: 15px;
+  transition:
+    border-color var(--t-hover) ease,
+    box-shadow var(--t-hover) ease;
 }
 
 .input:focus {
@@ -107,13 +220,29 @@
   font: inherit;
   font-size: 14px;
   cursor: pointer;
+  transition:
+    background-color var(--t-hover) ease,
+    border-color var(--t-hover) ease,
+    color var(--t-hover) ease,
+    transform var(--t-press) var(--ease-out);
+}
+
+.chip:active {
+  transform: scale(0.95);
 }
 
 .chip[aria-pressed='true'] {
-  border-color: var(--color-ink-secondary);
-  background: var(--color-ink-secondary);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
   color: var(--color-on-primary);
   font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover:not([aria-pressed='true']) {
+    background: var(--color-canvas-soft);
+    border-color: var(--color-field-border);
+  }
 }
 
 .count {
@@ -154,10 +283,38 @@
   background: var(--color-surface);
   color: var(--color-ink);
   text-decoration: none;
+  transition:
+    transform var(--t-hover) var(--ease-out),
+    box-shadow var(--t-hover) var(--ease-out),
+    border-color var(--t-hover) ease;
 }
 
-.card:hover {
-  box-shadow: var(--shadow-soft);
+.card:active {
+  transform: scale(0.985);
+}
+
+.chevron {
+  flex: none;
+  margin-left: auto;
+  color: var(--color-ink-faint);
+  font-size: 20px;
+  line-height: 1;
+  transition:
+    transform var(--t-hover) var(--ease-out),
+    color var(--t-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-field-border);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .card:hover .chevron {
+    transform: translateX(2px);
+    color: var(--color-primary);
+  }
 }
 
 /* 게시 중단: 점선 + 옅은 바탕. 숨기지 않고 목록에 남긴다 (D-13) */
@@ -178,6 +335,7 @@
 }
 
 .cardTitle {
+  flex: 1;
   min-width: 0;
 }
 
@@ -193,6 +351,12 @@
   font-size: 14px;
   line-height: 1.43;
   color: var(--color-ink-muted);
+}
+
+.note {
+  margin-top: auto;
+  padding-top: var(--space-xs);
+  border-top: 1px solid var(--color-hairline);
 }
 
 .badges {
@@ -213,4 +377,46 @@
   border-radius: var(--radius-lg);
   color: var(--color-ink-muted);
   text-align: center;
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0.01;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stickerFloatA {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+
+@keyframes stickerFloatB {
+  0%,
+  100% {
+    transform: translateY(0) rotate(4deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(2deg);
+  }
 }

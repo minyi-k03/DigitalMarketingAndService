@@ -78,55 +78,80 @@ export function AdminReportsPage() {
           </p>
         </div>
       ) : (
-        <ul className={styles.list}>
-          {reports.data.map((report) => {
-            const actions = reportActions(report.status);
-            return (
-              <li key={report.id} className={styles.row}>
-                <Link
-                  to={`/admin/catalog/${encodeURIComponent(report.catalogItemId)}`}
-                  className={styles.rowMain}
-                >
-                  <span className={styles.rowName}>{nameOf(report.catalogItemId)}</span>
-                  <span className={styles.meta}>
-                    {reportTargetLabel(report.target)} · {kstDateOf(report.createdAt as UtcInstant)}{' '}
-                    접수
-                  </span>
-                </Link>
-                {actions.length > 0 ? (
-                  <div className={styles.buttonRow}>
-                    {actions.map((action) => (
-                      <button
-                        key={action.status}
-                        type="button"
-                        className={buttons.utility}
-                        disabled={resolve.isPending}
-                        onClick={() => {
-                          setFailure(null);
-                          resolve.mutate(
-                            { reportId: report.id, status: action.status },
-                            {
-                              onError: (error) => {
-                                const next = describeAdminError(toApiError(error));
-                                setFailure(next);
-                                // 이미 처리됐다는 응답이면 목록이 낡았으므로 최신으로 다시 받는다
-                                if (next.stale) void reports.refetch();
-                              },
-                            },
-                          );
-                        }}
+        <div className={styles.tableCard}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">제보 유형</th>
+                <th scope="col">서비스</th>
+                <th scope="col">상태</th>
+                <th scope="col">처리</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reports.data.map((report) => {
+                const actions = reportActions(report.status);
+                return (
+                  <tr key={report.id}>
+                    <td data-label="제보 유형">
+                      <span className={styles.rowMain}>
+                        <span className={styles.rowName}>{reportTargetLabel(report.target)}</span>
+                        <span className={styles.meta}>
+                          {kstDateOf(report.createdAt as UtcInstant)} 접수
+                        </span>
+                      </span>
+                    </td>
+                    <td data-label="서비스">
+                      <Link
+                        to={`/admin/catalog/${encodeURIComponent(report.catalogItemId)}`}
+                        className={styles.serviceLink}
                       >
-                        {action.label}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <span className={styles.status}>{reportStatusLabel(report.status)}</span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                        {nameOf(report.catalogItemId)}
+                      </Link>
+                    </td>
+                    <td data-label="상태">
+                      <span className={styles.status}>{reportStatusLabel(report.status)}</span>
+                    </td>
+                    <td data-label="처리" className={styles.actionCell}>
+                      {actions.length > 0 ? (
+                        <div className={styles.buttonRow}>
+                          {actions.map((action) => (
+                            <button
+                              key={action.status}
+                              type="button"
+                              className={
+                                action.status === 'FIXED' ? buttons.primary : buttons.utility
+                              }
+                              disabled={resolve.isPending}
+                              onClick={() => {
+                                setFailure(null);
+                                resolve.mutate(
+                                  { reportId: report.id, status: action.status },
+                                  {
+                                    onError: (error) => {
+                                      const next = describeAdminError(toApiError(error));
+                                      setFailure(next);
+                                      // 이미 처리됐다는 응답이면 목록이 낡았으므로 최신으로 다시 받는다
+                                      if (next.stale) void reports.refetch();
+                                    },
+                                  },
+                                );
+                              }}
+                            >
+                              {action.label}
+                            </button>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className={styles.meta}>{reportStatusLabel(report.status)}</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

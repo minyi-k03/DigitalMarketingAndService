@@ -24,6 +24,9 @@
   color: var(--color-ink);
   font: inherit;
   font-size: 15px;
+  transition:
+    border-color var(--t-hover) ease,
+    box-shadow var(--t-hover) ease;
 }
 
 .input:focus {

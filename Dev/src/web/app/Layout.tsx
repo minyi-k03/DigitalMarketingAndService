@@ -21,13 +21,13 @@ export function Layout() {
     <div className={styles.page}>
       <header className={styles.nav}>
         <div className={styles.navInner}>
-          <Link to="/" className={styles.wordmark} aria-label="구독컷 홈">
-            <BrandMark />
-            구독컷
-          </Link>
-          <nav className={styles.actions} aria-label="사용자 메뉴">
+          <div className={styles.navLeft}>
+            <Link to="/" className={styles.wordmark} aria-label="구독컷 홈">
+              <BrandMark />
+              구독컷
+            </Link>
             {me.data ? (
-              <>
+              <nav className={styles.navLinks} aria-label="주요 메뉴">
                 <NavLink to="/trials" className={styles.navLink}>
                   내 체험
                 </NavLink>
@@ -36,7 +36,18 @@ export function Layout() {
                     관리
                   </NavLink>
                 ) : null}
-                <span className={styles.nickname}>{me.data.nickname ?? '회원'}</span>
+              </nav>
+            ) : null}
+          </div>
+          <div className={styles.actions}>
+            {me.data ? (
+              <>
+                <span className={styles.userChip}>
+                  <span className={styles.avatar} aria-hidden="true">
+                    {(me.data.nickname ?? '회').charAt(0)}
+                  </span>
+                  <span className={styles.nickname}>{me.data.nickname ?? '회원'}</span>
+                </span>
                 <button
                   type="button"
                   className={buttons.utility}
@@ -54,7 +65,7 @@ export function Layout() {
                 로그인
               </a>
             ) : null}
-          </nav>
+          </div>
         </div>
       </header>
 

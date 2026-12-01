@@ -16,63 +16,133 @@
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-md);
+  padding: 10px var(--space-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-sm);
   font-size: 15px;
   line-height: 1.33;
 }
 
+.navLeft {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.navLinks {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+}
+
 .wordmark {
-  /* 로고 파일이 없는 동안 글자로 표시한다 */
   display: inline-flex;
   align-items: center;
   gap: var(--space-xs);
   min-height: var(--tap-target);
   color: var(--color-ink);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.25px;
   text-decoration: none;
+  white-space: nowrap;
+  transition: opacity var(--t-hover) ease;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
   min-height: var(--tap-target);
+}
+
+.userChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 4px;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-full);
+  background: var(--color-canvas-soft);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-full);
+  background: var(--color-hairline);
+  color: var(--color-ink-secondary);
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .nickname {
   color: var(--color-ink-secondary);
+  font-size: 13px;
+  font-weight: 500;
 }
 
 .navLink {
+  position: relative;
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-target);
-  padding: 0 var(--space-xs);
-  color: var(--color-ink);
+  padding: 0 var(--space-sm);
+  border-radius: var(--radius-md);
+  color: var(--color-ink-muted);
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color var(--t-hover) ease,
+    background-color var(--t-hover) ease;
 }
 
 .navLink[aria-current='page'] {
+  color: var(--color-ink);
   font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 6px;
 }
 
-/* 360px에서 닉네임이 로그아웃·내 체험 버튼을 밀어내지 않게 한다 */
-@media (max-width: 480px) {
-  .nickname {
+.navLink[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: var(--space-sm);
+  right: var(--space-sm);
+  bottom: 4px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:hover {
+    opacity: 0.8;
+  }
+
+  .navLink:hover {
+    background: var(--color-canvas-soft);
+    color: var(--color-ink);
+  }
+}
+
+/* 360px에서 닉네임이 내비게이션·로그아웃 버튼을 밀어내지 않게 한다 */
+@media (max-width: 520px) {
+  .userChip {
     display: none;
   }
 
-  /* 운영자는 항목이 하나 더(관리) 있어 360px에서 줄바꿈되지 않게 간격을 줄인다. 링크 자체에 좌우 여백이 있다 */
-  .actions {
-    gap: var(--space-xxs);
+  .navLeft {
+    gap: var(--space-xs);
+  }
+
+  .navLink {
+    padding: 0 var(--space-xs);
+    font-size: 14px;
   }
 }
 

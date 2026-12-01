@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { categoryLabel } from '../catalog/labels';
-import { won } from '../ui/money';
+import { Logo, won } from '../catalog/parts';
 import buttons from '../ui/buttons.module.css';
 import skeleton from '../ui/skeleton.module.css';
 import { useAdminItems, usePartners } from './api';
@@ -21,12 +21,23 @@ const STATUS_CLASS: Record<PublicationStatus, string> = {
   REJECTED: '',
 };
 
-/** `?status=SUBMITTED`이면 검수 대기만, 그 밖에는 전체 */
+/** `?status=PUBLISHED|SUBMITTED|UNPUBLISHED`이면 해당 상태만, 그 밖에는 전체 */
 function parseFilter(search: string): PublicationFilter {
-  return new URLSearchParams(search).get('status') === 'SUBMITTED' ? 'SUBMITTED' : 'ALL';
+  const status = new URLSearchParams(search).get('status');
+  if (status === 'PUBLISHED' || status === 'SUBMITTED' || status === 'UNPUBLISHED') {
+    return status;
+  }
+  return 'ALL';
 }
 
-/** 관리용 카탈로그 목록 (모든 게시 상태, S35·S38·S47). 파트너 제출 건은 ‘검수 대기’로 모아 본다 */
+const FILTERS: { filter: PublicationFilter; label: string; search: string }[] = [
+  { filter: 'ALL', label: '전체', search: '' },
+  { filter: 'PUBLISHED', label: '게시 중', search: '?status=PUBLISHED' },
+  { filter: 'SUBMITTED', label: '검수 대기', search: '?status=SUBMITTED' },
+  { filter: 'UNPUBLISHED', label: '게시 중단', search: '?status=UNPUBLISHED' },
+];
+
+/** 관리용 카탈로그 목록 (모든 게시 상태, S35·S38·S47). 와이어프레임 #6 데이터 테이블 레이아웃 */
 export function AdminCatalogPage() {
   const { search } = useLocation();
   const filter = parseFilter(search);
@@ -40,39 +51,21 @@ export function AdminCatalogPage() {
 
   return (
     <>
-      <div className={styles.headRow}>
-        <h2 className={styles.sectionTitle}>등록된 서비스</h2>
-        <div className={styles.buttonRow}>
-          <Link to="/admin/catalog/new-sponsored" className={buttons.utility}>
-            파트너 체험 제출
-          </Link>
-          <Link to="/admin/catalog/new" className={buttons.primary}>
-            새 서비스 등록
-          </Link>
-        </div>
-      </div>
-
-      {/* 상단 탭(이동)과 모양을 달리해 '지금 보는 목록을 거르는 것'임이 보이게 한다 */}
       <nav className={styles.filters} aria-label="게시 상태">
-        <Link
-          replace
-          to={{ search: '' }}
-          className={styles.filter}
-          aria-current={filter === 'ALL' ? 'page' : undefined}
-        >
-          전체
-        </Link>
-        <Link
-          replace
-          to={{ search: '?status=SUBMITTED' }}
-          className={styles.filter}
-          aria-current={filter === 'SUBMITTED' ? 'page' : undefined}
-        >
-          검수 대기
-          {query.data ? (
-            <span className={awaiting > 0 ? styles.countAlert : styles.count}>{awaiting}</span>
-          ) : null}
-        </Link>
+        {FILTERS.map((entry) => (
+          <Link
+            key={entry.filter}
+            replace
+            to={{ search: entry.search }}
+            className={styles.filter}
+            aria-current={filter === entry.filter ? 'page' : undefined}
+          >
+            {entry.label}
+            {entry.filter === 'SUBMITTED' && query.data ? (
+              <span className={awaiting > 0 ? styles.countAlert : styles.count}>{awaiting}</span>
+            ) : null}
+          </Link>
+        ))}
       </nav>
 
       {query.isPending ? (
@@ -96,42 +89,75 @@ export function AdminCatalogPage() {
               <p className={styles.sectionTitle}>검수를 기다리는 제출이 없어요</p>
               <p className={styles.lead}>파트너 체험을 제출하면 여기에 나타나요.</p>
             </>
-          ) : (
+          ) : filter === 'ALL' ? (
             <>
               <p className={styles.sectionTitle}>아직 등록한 서비스가 없어요</p>
               <p className={styles.lead}>직접 해지 경로를 확인한 서비스부터 등록해 주세요.</p>
             </>
+          ) : (
+            <p className={styles.sectionTitle}>해당 상태의 서비스가 없어요</p>
           )}
         </div>
       ) : (
-        <ul className={styles.list}>
-          {visible.map((item) => {
-            const owner = partnerName(item.ownerPartnerId);
-            return (
-              <li key={item.id} className={styles.row}>
-                <Link
-                  to={`/admin/catalog/${encodeURIComponent(item.id)}`}
-                  className={styles.rowMain}
-                >
-                  <span className={styles.rowName}>
-                    {item.name}
-                    {item.kind === 'SPONSORED_TRIAL' ? (
-                      <span className={styles.kind}>파트너 체험</span>
-                    ) : null}
-                  </span>
-                  <span className={styles.meta}>
-                    {categoryLabel(item.serviceCategory)} · 월 {won(item.monthlyPrice)} · 체험{' '}
-                    {item.defaultTrialDays}일 · 경로 확인 {item.lastVerifiedAt}
-                    {owner ? ` · 제공 ${owner}` : ''}
-                  </span>
-                </Link>
-                <span className={`${styles.status} ${STATUS_CLASS[item.publicationStatus]}`}>
-                  {publicationLabel(item.publicationStatus)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <div className={styles.tableCard}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">서비스명</th>
+                <th scope="col">유형</th>
+                <th scope="col">상태</th>
+                <th scope="col">검수일</th>
+                <th scope="col">관리</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visible.map((item) => {
+                const owner = partnerName(item.ownerPartnerId);
+                const logo = {
+                  name: item.name,
+                  ...(item.logoUrl !== undefined && { logoUrl: item.logoUrl }),
+                };
+                const editTo = `/admin/catalog/${encodeURIComponent(item.id)}`;
+                return (
+                  <tr key={item.id}>
+                    <td data-label="서비스명">
+                      <Link to={editTo} className={styles.cellService}>
+                        <Logo item={logo} />
+                        <span className={styles.rowMain}>
+                          <span className={styles.rowName}>{item.name}</span>
+                          <span className={styles.meta}>
+                            월 {won(item.monthlyPrice)} · 체험 {item.defaultTrialDays}일
+                            {owner ? ` · ${owner}` : ''}
+                          </span>
+                        </span>
+                      </Link>
+                    </td>
+                    <td data-label="유형">
+                      <span className={styles.kindChip}>
+                        {item.kind === 'SPONSORED_TRIAL'
+                          ? '파트너 체험'
+                          : categoryLabel(item.serviceCategory)}
+                      </span>
+                    </td>
+                    <td data-label="상태">
+                      <span className={`${styles.status} ${STATUS_CLASS[item.publicationStatus]}`}>
+                        {publicationLabel(item.publicationStatus)}
+                      </span>
+                    </td>
+                    <td data-label="검수일" className={styles.dateCell}>
+                      {item.lastVerifiedAt}
+                    </td>
+                    <td data-label="관리" className={styles.actionCell}>
+                      <Link to={editTo} className={buttons.utility}>
+                        수정
+                      </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   );

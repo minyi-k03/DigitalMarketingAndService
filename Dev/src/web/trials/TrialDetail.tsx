@@ -8,6 +8,7 @@ import { ErrorNotice } from '../ui/ErrorNotice';
 import skeleton from '../ui/skeleton.module.css';
 import { canEdit } from './actions';
 import { useTrial, type TrialRecordView } from './api';
+import { dDayUrgency } from './dday';
 import { EditDatesSheet } from './EditDatesSheet';
 import { statusBadge } from './labels';
 import { TrialActions } from './TrialActions';
@@ -64,6 +65,7 @@ export function TrialDetail() {
 function DetailBody({ record }: { record: TrialRecordView }) {
   const [editing, setEditing] = useState(false);
   const badge = statusBadge(record.status);
+  const urgency = dDayUrgency(record.dDayLabel);
   const logo = {
     name: record.catalogItemName,
     ...(record.catalogItemLogoUrl !== undefined && { logoUrl: record.catalogItemLogoUrl }),
@@ -73,20 +75,60 @@ function DetailBody({ record }: { record: TrialRecordView }) {
     <div className={styles.page}>
       <BackLink />
 
-      <header className={styles.head}>
-        <Logo item={logo} size="lg" />
-        <div className={styles.headText}>
-          <h1 className={styles.name}>{record.catalogItemName}</h1>
-          <Badge tone={badge.tone}>{badge.text}</Badge>
-        </div>
-        {record.dDayLabel ? <span className={styles.dday}>{record.dDayLabel}</span> : null}
-      </header>
-
       {record.status === 'MISSED_BILLED' ? (
         <p className={styles.callout}>
           결제 예정일이 지났어요. 실제로 결제가 됐는지 알려 주면 그에 맞는 안내를 드려요.
         </p>
       ) : null}
+
+      <section className={styles.heroCard} aria-label="체험 요약">
+        <header className={styles.head}>
+          <Logo item={logo} size="lg" />
+          <div className={styles.headText}>
+            <div className={styles.titleRow}>
+              <h1 className={styles.name}>{record.catalogItemName}</h1>
+              {record.dDayLabel ? (
+                <span className={`${styles.dday} ${styles[`dday_${urgency}`]}`}>
+                  {record.dDayLabel}
+                </span>
+              ) : null}
+            </div>
+            <Badge tone={badge.tone}>{badge.text}</Badge>
+          </div>
+        </header>
+
+        <div className={styles.timeline} aria-label="체험 일정 요약">
+          <div className={styles.timelineStep}>
+            <span className={`${styles.dot} ${styles.dotDone}`} aria-hidden="true" />
+            <span className={styles.stepLabel}>시작일</span>
+            <span className={styles.stepDate}>{record.startDate}</span>
+          </div>
+          <span className={styles.connector} aria-hidden="true" />
+          <div className={styles.timelineStep}>
+            <span className={`${styles.dot} ${styles.dotSafe}`} aria-hidden="true" />
+            <span className={styles.stepLabel}>안전 만료일</span>
+            <span className={styles.stepDate}>{record.safeEndDate}</span>
+          </div>
+          <span className={styles.connector} aria-hidden="true" />
+          <div className={styles.timelineStep}>
+            <span className={styles.dot} aria-hidden="true" />
+            <span className={styles.stepLabel}>결제 예정일</span>
+            <span className={styles.stepDate}>{record.billingDate}</span>
+          </div>
+        </div>
+
+        <TrialActions
+          record={record}
+          allowDirectCancel
+          trailing={
+            canEdit(record.status) ? (
+              <button type="button" className={buttons.utility} onClick={() => setEditing(true)}>
+                날짜 수정
+              </button>
+            ) : null
+          }
+        />
+      </section>
 
       <dl className={styles.facts}>
         <dt>시작일</dt>
@@ -109,14 +151,6 @@ function DetailBody({ record }: { record: TrialRecordView }) {
           </>
         ) : null}
       </dl>
-
-      <TrialActions record={record} allowDirectCancel />
-
-      {canEdit(record.status) ? (
-        <button type="button" className={buttons.secondary} onClick={() => setEditing(true)}>
-          날짜 수정
-        </button>
-      ) : null}
 
       {editing ? <EditDatesSheet record={record} onClose={() => setEditing(false)} /> : null}
     </div>

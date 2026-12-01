@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { todayKst } from '../../shared/kst-date';
 import { ApiRequestError } from '../api/client';
@@ -7,10 +7,12 @@ import { useMe } from '../api/me';
 import buttons from '../ui/buttons.module.css';
 import { ErrorNotice } from '../ui/ErrorNotice';
 import { Sheet } from '../ui/Sheet';
+import sheetForm from '../ui/sheetForm.module.css';
 import { useCreateTrial, type CatalogItemPublicView, type TrialRecordView } from './api';
 import { canStartTracking } from './labels';
 import { describeRegisterError } from './register-error';
 import { StartDateSheet, type StartDateMode } from './StartDateSheet';
+import { previewTrialPlan, startDateMessage } from './trial-plan';
 import styles from './TrackingPanel.module.css';
 
 type TrackingPanelProps = {
@@ -23,7 +25,7 @@ type Notice = { title: string; detail: string };
 type SheetState = 'login' | StartDateMode | null;
 
 /**
- * 상세 화면의 등록 영역: 1회 클릭 등록(S8), 시작일 바꾸기, '이미 가입했어요'(S46).
+ * 상세 화면의 등록 영역: 카드 안 시작일 인라인 선택 + 1회 클릭 등록(S8), '이미 가입했어요'(S46).
  * 게시 중단 항목은 어떤 경로의 버튼도 만들지 않는다 (D-13, V-08).
  */
 export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanelProps) {
@@ -31,9 +33,12 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
   const navigate = useNavigate();
   const me = useMe();
   const create = useCreateTrial();
+  const dateFieldId = useId();
+  const dateErrorId = useId();
+  const today = todayKst({ now: () => new Date() });
+  const [startDate, setStartDate] = useState<string>(today);
   const [sheet, setSheet] = useState<SheetState>(null);
   const [failure, setFailure] = useState<Notice | null>(null);
-  const today = todayKst({ now: () => new Date() });
 
   if (!canStartTracking(item)) {
     return (
@@ -45,6 +50,12 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
   }
 
   const needsLogin = me.data === null;
+  const plan = previewTrialPlan({
+    startDate,
+    trialDays: item.defaultTrialDays,
+    bufferApplied: item.isGlobalTimeZoneBufferRequired,
+    today,
+  });
 
   function open(next: Exclude<SheetState, null>) {
     setFailure(null);
@@ -52,10 +63,10 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
     setSheet(needsLogin ? 'login' : next);
   }
 
-  function register(mode: 'quick' | StartDateMode, startDate?: string) {
+  function register(mode: 'quick' | StartDateMode, targetDate?: string) {
     setFailure(null);
     create.mutate(
-      { catalogItemId: item.id, ...(startDate ? { startDate } : {}) },
+      { catalogItemId: item.id, ...(targetDate ? { startDate: targetDate } : {}) },
       {
         onSuccess: (record) => {
           setSheet(null);
@@ -84,24 +95,62 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
     );
   }
 
+  function submitQuick(e: FormEvent) {
+    e.preventDefault();
+    if (needsLogin) {
+      open('login');
+      return;
+    }
+    if (!plan.ok || create.isPending) return;
+    register('quick', startDate === today ? undefined : startDate);
+  }
+
   return (
-    <div className={styles.panel}>
+    <form className={styles.panel} onSubmit={submitQuick} noValidate>
+      <p className={styles.panelTitle}>1초 간편 등록</p>
+
+      <div className={styles.dateField}>
+        <label htmlFor={dateFieldId} className={styles.dateLabel}>
+          시작일 선택
+        </label>
+        <input
+          id={dateFieldId}
+          className={sheetForm.input}
+          type="date"
+          value={startDate}
+          max={today}
+          required
+          aria-invalid={!plan.ok}
+          aria-describedby={plan.ok ? undefined : dateErrorId}
+          onChange={(e) => {
+            setFailure(null);
+            setStartDate(e.target.value);
+          }}
+        />
+        {plan.ok ? (
+          <p className={styles.preview}>
+            안전 만료일 <strong>{plan.safeEndDate}</strong> · 결제 예정일 {plan.billingDate}
+          </p>
+        ) : (
+          <p id={dateErrorId} className={sheetForm.fieldError} role="alert">
+            {startDateMessage(plan.reason)}
+          </p>
+        )}
+      </div>
+
       <button
-        type="button"
+        type="submit"
         className={buttons.primary}
-        disabled={create.isPending}
-        onClick={() => (needsLogin ? open('login') : register('quick'))}
+        disabled={(!needsLogin && !plan.ok) || create.isPending}
       >
-        {create.isPending && sheet === null ? '등록하는 중…' : '무료체험 시작했어요 · 추적 시작'}
+        {create.isPending && sheet === null
+          ? '등록하는 중…'
+          : startDate === today
+            ? '오늘부터 추적 시작'
+            : '선택한 날짜로 추적 시작'}
       </button>
-      <p className={styles.startLine}>
-        <span>시작일 오늘 ({today})</span>
-        <button type="button" className={styles.link} onClick={() => open('date')}>
-          시작일 바꾸기
-        </button>
-      </p>
       <button type="button" className={buttons.secondary} onClick={() => open('already')}>
-        이미 가입했어요 · 해지하러 가기
+        이미 가입했어요
       </button>
       {needsLogin ? <p className={styles.note}>카카오 로그인 후 추적이 시작돼요.</p> : null}
       {failure && sheet === null ? (
@@ -132,13 +181,13 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
           today={today}
           pending={create.isPending}
           failure={failure}
-          onSubmit={(startDate) => register(sheet, startDate)}
+          onSubmit={(selected) => register(sheet, selected)}
           onClose={() => {
             setSheet(null);
             setFailure(null);
           }}
         />
       ) : null}
-    </div>
+    </form>
   );
 }

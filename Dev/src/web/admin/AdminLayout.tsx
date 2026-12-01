@@ -11,7 +11,7 @@ import styles from './admin.module.css';
 import { adminTabOf } from './tabs';
 
 const TABS = [
-  { tab: 'catalog', to: '/admin', label: '서비스' },
+  { tab: 'catalog', to: '/admin', label: '서비스 목록' },
   { tab: 'partners', to: '/admin/partners', label: '파트너' },
   { tab: 'reports', to: '/admin/reports', label: '경로 오류 제보' },
 ] as const;
@@ -66,19 +66,29 @@ export function AdminLayout() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>관리 콘솔</h1>
-      <nav className={styles.tabs} aria-label="관리 메뉴">
-        {TABS.map(({ tab, to, label }) => (
-          <Link
-            key={tab}
-            to={to}
-            className={styles.tab}
-            aria-current={tab === currentTab ? 'page' : undefined}
-          >
-            {label}
+      <header className={styles.shellHead}>
+        <h1 className={styles.visuallyHidden}>관리 콘솔</h1>
+        <nav className={styles.tabs} aria-label="관리 메뉴">
+          {TABS.map(({ tab, to, label }) => (
+            <Link
+              key={tab}
+              to={to}
+              className={styles.tab}
+              aria-current={tab === currentTab ? 'page' : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <div className={styles.buttonRow}>
+          <Link to="/admin/catalog/new" className={buttons.utility}>
+            + 새 서비스 등록
           </Link>
-        ))}
-      </nav>
+          <Link to="/admin/catalog/new-sponsored" className={buttons.primary}>
+            + 제휴 체험 등록
+          </Link>
+        </div>
+      </header>
       <Outlet />
     </div>
   );

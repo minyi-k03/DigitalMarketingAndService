@@ -34,14 +34,16 @@ export function CopyLink({ url }: { url: string }) {
 
   return (
     <div className={styles.handoff}>
-      <p className={styles.handoffTitle}>PC에서 열어 주세요</p>
+      <p className={styles.handoffTitle}>PC에서 해지하기</p>
       <p className={styles.hint}>
         이 서비스는 PC 웹에서만 해지할 수 있어요. 링크를 복사해 PC에서 열어 주세요.
       </p>
-      <input className={styles.url} readOnly value={url} aria-label="해지 페이지 주소" />
-      <button type="button" className={buttons.primary} onClick={() => void copy()}>
-        링크 복사
-      </button>
+      <div className={styles.handoffRow}>
+        <input className={styles.url} readOnly value={url} aria-label="해지 페이지 주소" />
+        <button type="button" className={buttons.primary} onClick={() => void copy()}>
+          {state === 'copied' ? '복사됨 ✓' : '링크 복사'}
+        </button>
+      </div>
       <p className={styles.copyState} role="status">
         {state === 'copied'
           ? '복사했어요. PC 브라우저 주소창에 붙여 넣어 주세요.'

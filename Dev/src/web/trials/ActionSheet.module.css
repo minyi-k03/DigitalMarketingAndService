@@ -40,10 +40,27 @@
   background: var(--color-surface);
   font-size: 15px;
   cursor: pointer;
+  transition:
+    border-color var(--t-hover) ease,
+    background-color var(--t-hover) ease,
+    box-shadow var(--t-hover) ease,
+    transform var(--t-press) var(--ease-out);
+}
+
+.reason:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reason:hover {
+    border-color: var(--color-primary);
+    background: var(--color-canvas-soft);
+  }
 }
 
 .reason:has(input:checked) {
   border-color: var(--color-primary);
+  background: #f5fafe;
   box-shadow: var(--shadow-soft);
 }
 

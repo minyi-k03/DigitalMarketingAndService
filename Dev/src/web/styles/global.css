@@ -1,5 +1,15 @@
 @import './tokens.css';
 
+/* Hi-Fi 화면 전환·피드백용 모션 토큰 (색·글꼴·간격 토큰은 tokens.css 유지) */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --t-press: 130ms;
+  --t-hover: 170ms;
+  --t-ui: 220ms;
+  --t-enter: 280ms;
+}
+
 *,
 *::before,
 *::after {
@@ -49,5 +59,7 @@ a {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }

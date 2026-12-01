@@ -8,6 +8,12 @@
   padding: var(--space-md) var(--space-md) 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: pageEnter var(--t-ui) var(--ease-out);
+  }
+}
+
 .back {
   display: inline-flex;
   align-items: center;
@@ -16,14 +22,22 @@
   color: var(--color-ink-muted);
   font-size: 14px;
   text-decoration: none;
+  transition: color var(--t-hover) ease;
 }
 
-/* 모바일: 본문 아래에 등록 영역이 화면 아래에 붙는다. PC: 오른쪽 열에 고정된다 */
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--color-primary);
+  }
+}
+
+/* 모바일: 카드가 본문과 자연스럽게 흐르도록 일반 블록 카드로 둔다. PC: 오른쪽 열에 고정된다 */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-lg);
+  gap: var(--space-md);
   align-items: start;
+  padding-bottom: var(--space-xxl);
 }
 
 .main {
@@ -31,33 +45,26 @@
   flex-direction: column;
   gap: var(--space-md);
   min-width: 0;
-  padding-bottom: var(--space-lg);
 }
 
 .aside {
-  position: sticky;
-  bottom: 0;
-  z-index: 5;
-  margin: 0 calc(-1 * var(--space-md));
-  padding: var(--space-sm) var(--space-md) calc(var(--space-sm) + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--color-hairline);
+  padding: var(--space-md);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
 }
 
 @media (min-width: 900px) {
   .layout {
     grid-template-columns: minmax(0, 1fr) 320px;
-    padding-bottom: var(--space-xxl);
+    gap: var(--space-lg);
   }
 
   .aside {
-    /* 위쪽 내비게이션(약 61px) 아래에 붙는다 */
+    position: sticky;
+    /* 위쪽 내비게이션(약 65px) 아래에 붙는다 */
     top: 80px;
-    bottom: auto;
-    margin: 0;
-    padding: var(--space-md);
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-lg);
   }
 }
 
@@ -109,16 +116,45 @@
   color: var(--color-ink-muted);
 }
 
-.steps,
+/* 1-2-3 해지 가이드 단계 번호 원형 배지 */
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: guide-step;
+}
+
+.steps li {
+  counter-increment: guide-step;
+  position: relative;
+  padding-left: 32px;
+  line-height: 1.5;
+}
+
+.steps li::before {
+  content: counter(guide-step);
+  position: absolute;
+  left: 0;
+  top: 2px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: #eaf4fd;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
 .checks {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
   margin: 0;
-  padding-left: 20px;
-}
-
-.checks {
   padding-left: 0;
   list-style: none;
 }
@@ -146,6 +182,14 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-hairline);
   background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .banner,
+  .bannerOk {
+    animation: bannerIn 240ms var(--ease-out);
+  }
 }
 
 /* 완료 알림: 초록은 장식 팔레트의 "긍정 체크"로만 쓴다 */
@@ -185,4 +229,26 @@
 .skeleton {
   composes: block from '../ui/skeleton.module.css';
   height: 240px;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0.01;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bannerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

@@ -46,40 +46,33 @@ export function RefundTemplatePage() {
       <Link to={back} className={styles.back}>
         ← 체험 상세
       </Link>
-      <h1 className={styles.title}>환불 요청 템플릿</h1>
-      <p className={styles.note}>
-        먼저 카드·계좌 내역에서 실제로 결제됐는지 확인해 주세요. 결제가 없었다면 환불을 요청할
-        필요가 없어요.
-      </p>
-      <p className={styles.note}>
-        서비스 이름·체험 시작일·고객센터는 채워 두었어요. 대괄호 [ ] 안의 실제 결제일, 결제 금액,
-        이름만 직접 적어서 고객센터에 보내 주세요. 구독컷이 대신 보내 주지는 않아요.
-      </p>
-      <p className={styles.reference}>
-        공식 결제 예정일(참고): <time dateTime={referenceBillingDate}>{referenceBillingDate}</time>.
-        실제로 결제된 날짜와 다를 수 있어 템플릿에는 넣지 않았어요.
-      </p>
-
-      {/* 다른 체험으로 바뀌면 이전 체험의 복사 안내가 남지 않도록 새로 그린다 */}
-      <TemplateBlock key={`${trialRecordId}-ko`} heading="한국어" lang="ko" text={ko} primary />
-      <TemplateBlock key={`${trialRecordId}-en`} heading="English" lang="en" text={en} />
+      <TemplatePanel
+        key={trialRecordId}
+        ko={ko}
+        en={en}
+        referenceBillingDate={referenceBillingDate}
+      />
     </div>
   );
 }
 
-/** `primary`는 화면의 유일한 파란 버튼이다 (DESIGN-notion). 두 번째 복사 버튼은 보조 버튼으로 둔다 */
-function TemplateBlock({
-  heading,
-  lang,
-  text,
-  primary = false,
+function TemplatePanel({
+  ko,
+  en,
+  referenceBillingDate,
 }: {
-  heading: string;
-  lang: string;
-  text: string;
-  primary?: boolean;
+  ko: string;
+  en: string;
+  referenceBillingDate: string;
 }) {
+  const [lang, setLang] = useState<'ko' | 'en'>('ko');
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const text = lang === 'ko' ? ko : en;
+
+  function switchLang(next: 'ko' | 'en') {
+    setLang(next);
+    setState('idle');
+  }
 
   async function copy() {
     try {
@@ -93,16 +86,48 @@ function TemplateBlock({
 
   return (
     <section className={styles.section}>
-      <h2 className={styles.heading}>{heading}</h2>
+      <h1 className={styles.title}>환불 요청 템플릿</h1>
+      <div className={styles.guide}>
+        <p className={styles.note}>
+          먼저 카드·계좌 내역에서 실제로 결제됐는지 확인해 주세요. 결제가 없었다면 환불을 요청할
+          필요가 없어요.
+        </p>
+        <p className={styles.note}>
+          서비스 이름·체험 시작일·고객센터는 채워 두었어요. 대괄호 [ ] 안의 실제 결제일, 결제 금액,
+          이름만 직접 적어서 고객센터에 보내 주세요. 구독컷이 대신 보내 주지는 않아요.
+        </p>
+      </div>
+      <p className={styles.reference}>
+        공식 결제 예정일(참고): <time dateTime={referenceBillingDate}>{referenceBillingDate}</time>.
+        실제로 결제된 날짜와 다를 수 있어 템플릿에는 넣지 않았어요.
+      </p>
+
+      <div className={styles.langTabs} role="tablist" aria-label="템플릿 언어">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={lang === 'ko'}
+          className={styles.langTab}
+          onClick={() => switchLang('ko')}
+        >
+          한국어
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={lang === 'en'}
+          className={styles.langTab}
+          onClick={() => switchLang('en')}
+        >
+          English
+        </button>
+      </div>
+
       <pre className={styles.text} lang={lang} tabIndex={0}>
         {text}
       </pre>
-      <button
-        type="button"
-        className={primary ? buttons.primary : buttons.secondary}
-        onClick={() => void copy()}
-      >
-        {heading} 복사
+      <button type="button" className={buttons.primary} onClick={() => void copy()}>
+        {state === 'copied' ? '템플릿 복사됨 ✓' : '템플릿 복사하기'}
       </button>
       <p className={styles.copyState} role="status">
         {state === 'copied'

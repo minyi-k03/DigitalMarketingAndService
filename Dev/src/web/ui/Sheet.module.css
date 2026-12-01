@@ -21,7 +21,17 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  padding: var(--space-lg) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+  padding: var(--space-sm) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+}
+
+/* 모바일 바텀시트 상단 손잡이 표시 */
+.body::before {
+  content: '';
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--color-hairline);
 }
 
 .title {
@@ -31,15 +41,67 @@
   letter-spacing: -0.25px;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .sheet[open] {
+    animation: sheetSlideUp 240ms var(--ease-out);
+  }
+
+  .sheet[open]::backdrop {
+    animation: sheetBackdropIn 180ms ease-out;
+  }
+}
+
 @media (min-width: 640px) {
   .sheet {
     width: 440px;
     margin: auto;
+    border: 1px solid var(--color-hairline);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-soft);
   }
 
   .body {
     padding: var(--space-lg);
+  }
+
+  .body::before {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet[open] {
+      animation: sheetPopIn 210ms var(--ease-out);
+    }
+  }
+}
+
+@keyframes sheetSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheetPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheetBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }

@@ -57,7 +57,7 @@ export function CatalogPage() {
   }
 
   return (
-    <>
+    <div className={styles.page}>
       {me.data === null ? (
         <section className={styles.intro} aria-label="구독컷 소개">
           <div className={styles.introInner}>
@@ -66,95 +66,116 @@ export function CatalogPage() {
               <p className={styles.introLead}>
                 카드 연동 없이 안전하게 해지할 마지막 날을 알려드려요.
               </p>
+              <div className={styles.introAction}>
+                <a
+                  className={buttons.primary}
+                  href={buildLoginRedirect(undefined, location.pathname + location.search)}
+                >
+                  카카오로 시작하기
+                </a>
+              </div>
             </div>
-            <a
-              className={buttons.primary}
-              href={buildLoginRedirect(undefined, location.pathname + location.search)}
-            >
-              카카오로 시작하기
-            </a>
+            <div className={styles.stickers} aria-hidden="true">
+              <span className={`${styles.sticker} ${styles.stickerSky}`}>D-3</span>
+              <span className={`${styles.sticker} ${styles.stickerPurple}`}>1초</span>
+              <span className={`${styles.sticker} ${styles.stickerGreen}`}>해지</span>
+              <span className={`${styles.sticker} ${styles.stickerOrange}`}>₩0</span>
+            </div>
           </div>
         </section>
       ) : null}
 
-      <div className={styles.page}>
-        {loginError ? <ErrorNotice title={loginError.title} detail={loginError.detail} /> : null}
-        {me.isError ? (
-          <ErrorNotice
-            title="계정 정보를 불러오지 못했어요"
-            detail="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
-            onRetry={() => void me.refetch()}
-          />
-        ) : null}
+      {loginError ? <ErrorNotice title={loginError.title} detail={loginError.detail} /> : null}
+      {me.isError ? (
+        <ErrorNotice
+          title="계정 정보를 불러오지 못했어요"
+          detail="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
+          onRetry={() => void me.refetch()}
+        />
+      ) : null}
 
-        <div className={styles.filters}>
-          <h2 className={styles.heading}>무료체험 서비스</h2>
-          <div className={styles.search}>
-            <label htmlFor="catalog-search" className={styles.visuallyHidden}>
-              서비스 이름 검색
-            </label>
-            <input
-              id="catalog-search"
-              className={styles.input}
-              type="search"
-              placeholder="서비스 이름 검색"
-              autoComplete="off"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                update({ q: e.target.value });
-              }}
+      <div className={styles.filters}>
+        {me.data !== null ? <h1 className={styles.heading}>무료체험 서비스</h1> : null}
+        <div className={styles.search}>
+          <label htmlFor="catalog-search" className={styles.visuallyHidden}>
+            서비스 이름 검색
+          </label>
+          <svg
+            className={styles.searchIcon}
+            viewBox="0 0 20 20"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="9" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.6" />
+            <path
+              d="M13.2 13.2L16.5 16.5"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
             />
-          </div>
-          <div className={styles.chips} role="group" aria-label="분야">
-            {(['ALL', ...CATEGORIES] as CategoryFilter[]).map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={styles.chip}
-                aria-pressed={category === c}
-                onClick={() => update({ category: c })}
-              >
-                {c === 'ALL' ? '전체' : categoryLabel(c)}
-              </button>
-            ))}
-          </div>
+          </svg>
+          <input
+            id="catalog-search"
+            className={styles.input}
+            type="search"
+            placeholder="서비스 이름 검색"
+            autoComplete="off"
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              update({ q: e.target.value });
+            }}
+          />
         </div>
+        <div className={styles.chips} role="group" aria-label="분야">
+          {(['ALL', ...CATEGORIES] as CategoryFilter[]).map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={styles.chip}
+              aria-pressed={category === c}
+              onClick={() => update({ category: c })}
+            >
+              {c === 'ALL' ? '전체' : categoryLabel(c)}
+            </button>
+          ))}
+        </div>
+      </div>
 
-        {catalog.isPending ? (
-          <ul className={styles.grid} aria-label="불러오는 중" aria-busy="true">
-            {[0, 1, 2].map((i) => (
-              <li key={i} className={styles.skeleton} />
+      {catalog.isPending ? (
+        <ul className={styles.grid} aria-label="불러오는 중" aria-busy="true">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className={styles.skeleton} />
+          ))}
+        </ul>
+      ) : catalog.isError ? (
+        <ErrorNotice
+          title="목록을 불러오지 못했어요"
+          detail="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
+          onRetry={() => void catalog.refetch()}
+        />
+      ) : visible.length === 0 ? (
+        <p className={styles.empty}>
+          {catalog.data.length === 0
+            ? '아직 등록된 서비스가 없어요.'
+            : '검색 결과가 없어요. 다른 이름이나 분야로 찾아보세요.'}
+        </p>
+      ) : (
+        <>
+          <p className={styles.count} aria-live="polite">
+            서비스 {visible.length}개
+          </p>
+          <ul className={styles.grid}>
+            {visible.map((item) => (
+              <li key={item.id}>
+                <CatalogCard item={item} />
+              </li>
             ))}
           </ul>
-        ) : catalog.isError ? (
-          <ErrorNotice
-            title="목록을 불러오지 못했어요"
-            detail="네트워크 상태를 확인한 뒤 다시 시도해 주세요."
-            onRetry={() => void catalog.refetch()}
-          />
-        ) : visible.length === 0 ? (
-          <p className={styles.empty}>
-            {catalog.data.length === 0
-              ? '아직 등록된 서비스가 없어요.'
-              : '검색 결과가 없어요. 다른 이름이나 분야로 찾아보세요.'}
-          </p>
-        ) : (
-          <>
-            <p className={styles.count} aria-live="polite">
-              서비스 {visible.length}개
-            </p>
-            <ul className={styles.grid}>
-              {visible.map((item) => (
-                <li key={item.id}>
-                  <CatalogCard item={item} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-    </>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -173,6 +194,9 @@ function CatalogCard({ item }: { item: CatalogItemPublicView }) {
             {categoryLabel(item.serviceCategory)} · 월 {won(item.monthlyPrice)}
           </p>
         </div>
+        <span className={styles.chevron} aria-hidden="true">
+          ›
+        </span>
       </div>
       {stopped ? (
         <div className={styles.badges}>

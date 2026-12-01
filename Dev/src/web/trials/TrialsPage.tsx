@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { won } from '../catalog/parts';
 import { ErrorNotice } from '../ui/ErrorNotice';
@@ -13,6 +14,32 @@ const TABS: { tab: TrialsTab; label: string }[] = [
   { tab: 'PAST', label: '지난 체험' },
 ];
 
+/** 누적 방어 금액 진입 카운트업. 저모션 환경에서는 즉시 최종 금액을 표시한다 */
+function AnimatedWon({ value }: { value: number }) {
+  const [displayed, setDisplayed] = useState(value);
+
+  useEffect(() => {
+    if (value <= 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    let frame = 0;
+    let start: number | null = null;
+    const duration = 340;
+
+    const step = (now: number) => {
+      if (start === null) start = now;
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplayed(Math.round(value * eased));
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+
+  return <>{won(displayed)}</>;
+}
+
 export function TrialsPage() {
   const { search } = useLocation();
   const tab = parseTab(search);
@@ -26,7 +53,9 @@ export function TrialsPage() {
         <section className={styles.summary} aria-label="요약">
           <div className={styles.saved}>
             <span className={styles.label}>누적 방어 금액</span>
-            <span className={styles.amount}>{won(query.data.savedAmountTotal)}</span>
+            <span className={styles.amount}>
+              <AnimatedWon value={query.data.savedAmountTotal} />
+            </span>
           </div>
           <div className={styles.active}>
             <span className={styles.label}>진행 중</span>
