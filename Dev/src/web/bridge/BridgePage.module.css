@@ -304,6 +304,13 @@
   gap: var(--space-xs);
 }
 
+/* 좁은 화면에서는 문구가 어색하게 꺾이지 않도록 한 열로 쌓는다 */
+@media (max-width: 479px) {
+  .reportActions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @keyframes pageEnter {
   from {
     opacity: 0.01;

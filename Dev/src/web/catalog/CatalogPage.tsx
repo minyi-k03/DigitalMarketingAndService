@@ -199,10 +199,12 @@ function CatalogCard({ item }: { item: CatalogItemPublicView }) {
         </span>
       </div>
       {stopped ? (
-        <div className={styles.badges}>
-          <Badge>게시 중단</Badge>
-          <span className={styles.note}>새로 추적할 수 없어요</span>
-        </div>
+        <>
+          <div className={styles.badges}>
+            <Badge>게시 중단</Badge>
+          </div>
+          <p className={styles.note}>새로 추적할 수 없어요</p>
+        </>
       ) : (
         <>
           <div className={styles.badges}>
