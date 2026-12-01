@@ -35,7 +35,7 @@
 | `docs/architecture.md` | 모듈 구조·공개 인터페이스·D1 테이블 소유권·시간/알림 설계 등 "어떻게"를 정의 (요구사항을 바꾸지 못함) |
 | `api/openapi.yaml` | HTTP 경로·메서드·요청/응답 스키마 및 오류 코드 계약 (`D-06`) |
 | `docs/adr/ADR-0008-*.md` | 기술 스택·프런트엔드(`D-07`)·라우터·테스트 도구 결정 기록 |
-| `docs/DESIGN-ticket.md` | 화면 시각 디자인 기준(색·글꼴·모양·컴포넌트·모션, A안 티켓 스텁). 2026-12-01에 `docs/DESIGN-notion.md`를 대체했다. 스타일만 정하며 화면별 배치는 정하지 않는다. `src/web/` 작업 전에 읽고, `SPEC.md`·`architecture.md`와 충돌하면 임의로 해석하지 않고 보고한다. `src/web/` 적용(포팅)은 사용자 승인 후 별도 작업이며, 포팅 전 화면은 아직 이전 기준으로 되어 있다 |
+| `docs/DESIGN-ticket.md` | 화면 시각 디자인 기준(색·글꼴·모양·컴포넌트·모션, A안 티켓 스텁). 2026-12-01에 `docs/DESIGN-notion.md`를 대체했다. 스타일만 정하며 화면별 배치는 정하지 않는다. `src/web/` 작업 전에 읽고, `SPEC.md`·`architecture.md`와 충돌하면 임의로 해석하지 않고 보고한다. 사용자 화면은 2026-12-01에 적용했고, 관리 콘솔(`src/web/admin/`)은 아직 이전 배치다(문서 상단 '적용 상태') |
 | `docs/tasks.md` · `docs/implementation-plan.md` | TASK(T00~T52, 발표용 T34·T35·T60~T63) 분할, 선행 관계, 수용 기준·스토리 매핑, 발표용 범위(§7) |
 
 - `SPEC.md`가 용어집·ADR과 다르면 `SPEC.md`(Further Notes §2 포함)가 우선하며, 아키텍처·API 문서가 `SPEC.md`와 충돌하면 임의로 해석하지 않고 위치와 함께 보고한다.

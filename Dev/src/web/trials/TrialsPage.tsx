@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { won } from '../catalog/parts';
 import { ErrorNotice } from '../ui/ErrorNotice';
+import { RollNumber } from '../ui/RollNumber';
 import skeleton from '../ui/skeleton.module.css';
 import buttons from '../ui/buttons.module.css';
 import { useTrials } from './api';
@@ -14,31 +13,7 @@ const TABS: { tab: TrialsTab; label: string }[] = [
   { tab: 'PAST', label: '지난 체험' },
 ];
 
-/** 누적 방어 금액 진입 카운트업. 저모션 환경에서는 즉시 최종 금액을 표시한다 */
-function AnimatedWon({ value }: { value: number }) {
-  const [displayed, setDisplayed] = useState(value);
-
-  useEffect(() => {
-    if (value <= 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    let frame = 0;
-    let start: number | null = null;
-    const duration = 340;
-
-    const step = (now: number) => {
-      if (start === null) start = now;
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setDisplayed(Math.round(value * eased));
-      if (t < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [value]);
-
-  return <>{won(displayed)}</>;
-}
+const amount = (n: number) => n.toLocaleString('ko-KR');
 
 export function TrialsPage() {
   const { search } = useLocation();
@@ -51,16 +26,16 @@ export function TrialsPage() {
 
       {query.data ? (
         <section className={styles.summary} aria-label="요약">
-          <div className={styles.saved}>
-            <span className={styles.label}>누적 방어 금액</span>
-            <span className={styles.amount}>
-              <AnimatedWon value={query.data.savedAmountTotal} />
-            </span>
-          </div>
-          <div className={styles.active}>
-            <span className={styles.label}>진행 중</span>
-            <span className={styles.count}>{query.data.activeCount}건</span>
-          </div>
+          <p>
+            <b className={styles.figure}>
+              <RollNumber value={query.data.savedAmountTotal} format={amount} />
+            </b>
+            <span className={styles.figureLabel}>원 지켰어요</span>
+          </p>
+          <p>
+            <b className={styles.figure}>{query.data.activeCount}</b>
+            <span className={styles.figureLabel}>건 진행 중</span>
+          </p>
         </section>
       ) : null}
 
@@ -107,8 +82,8 @@ export function TrialsPage() {
         </div>
       ) : (
         <ul className={styles.list}>
-          {query.data.items.map((record) => (
-            <TrialCard key={record.id} record={record} />
+          {query.data.items.map((record, index) => (
+            <TrialCard key={record.id} record={record} index={index} />
           ))}
         </ul>
       )}

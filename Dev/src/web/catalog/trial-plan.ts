@@ -1,4 +1,17 @@
-import { addDays, parseKstDate, type KstDate } from '../../shared/kst-date';
+import { addDays, daysBetween, parseKstDate, type KstDate } from '../../shared/kst-date';
+
+/**
+ * 미리보기 티켓의 D-Day 표기. 등록하면 서버가 주는 `dDayLabel`(SPEC §13)과 같은 규칙이다.
+ * 미리보기는 결제 예정일이 지나지 않은 경우만 만들어지므로(`previewTrialPlan`) 표기가 없는 경우는 없다.
+ */
+export function previewDDayLabel(
+  plan: { billingDate: KstDate; safeEndDate: KstDate },
+  today: KstDate,
+): string {
+  if (today < plan.safeEndDate) return `D-${daysBetween(today, plan.safeEndDate)}`;
+  if (today === plan.safeEndDate) return 'D-Day';
+  return '결제 예정일';
+}
 
 export type StartDateRejection = 'INVALID' | 'FUTURE' | 'ENDED';
 

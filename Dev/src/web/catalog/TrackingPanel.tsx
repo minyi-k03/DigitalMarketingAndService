@@ -5,14 +5,19 @@ import { ApiRequestError } from '../api/client';
 import { buildLoginRedirect } from '../api/login-redirect';
 import { useMe } from '../api/me';
 import buttons from '../ui/buttons.module.css';
+import { shortDate } from '../ui/date-label';
 import { ErrorNotice } from '../ui/ErrorNotice';
 import { Sheet } from '../ui/Sheet';
 import sheetForm from '../ui/sheetForm.module.css';
+import { trialStub } from '../trials/stub';
+import { Stub } from '../ui/Stub';
+import { ticketToneClass } from '../ui/ticket-tone';
+import ticket from '../ui/ticket.module.css';
 import { useCreateTrial, type CatalogItemPublicView, type TrialRecordView } from './api';
 import { canStartTracking } from './labels';
 import { describeRegisterError } from './register-error';
 import { StartDateSheet, type StartDateMode } from './StartDateSheet';
-import { previewTrialPlan, startDateMessage } from './trial-plan';
+import { previewDDayLabel, previewTrialPlan, startDateMessage } from './trial-plan';
 import styles from './TrackingPanel.module.css';
 
 type TrackingPanelProps = {
@@ -56,6 +61,16 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
     bufferApplied: item.isGlobalTimeZoneBufferRequired,
     today,
   });
+  const preview = plan.ok
+    ? {
+        ...plan,
+        stub: trialStub({
+          status: 'TRACKING',
+          dDayLabel: previewDDayLabel(plan, today),
+          savedAmount: null,
+        }),
+      }
+    : null;
 
   function open(next: Exclude<SheetState, null>) {
     setFailure(null);
@@ -127,16 +142,39 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
             setStartDate(e.target.value);
           }}
         />
-        {plan.ok ? (
-          <p className={styles.preview}>
-            안전 만료일 <strong>{plan.safeEndDate}</strong> · 결제 예정일 {plan.billingDate}
-          </p>
-        ) : (
+        {plan.ok ? null : (
           <p id={dateErrorId} className={sheetForm.fieldError} role="alert">
             {startDateMessage(plan.reason)}
           </p>
         )}
       </div>
+
+      {preview ? (
+        // 미리보기 티켓: 시작일을 바꾸면 D-숫자가 굴러서 바뀐다 (DESIGN-ticket §9).
+        // 스텁은 등록 뒤 서버가 줄 표기(SPEC §13)와 같은 규칙으로 정한다
+        <div
+          className={`${ticket.ticket} ${ticket.card} ${styles.previewTicket} ${ticketToneClass(
+            preview.stub.tone,
+          )}`}
+          aria-live="polite"
+        >
+          <dl className={`${ticket.main} ${styles.previewDates}`}>
+            <div className={ticket.safe}>
+              <dt>안전 만료</dt>
+              <dd>{shortDate(preview.safeEndDate)}</dd>
+            </div>
+            <div className={ticket.bill}>
+              <dt>결제 예정</dt>
+              <dd>{shortDate(preview.billingDate)}</dd>
+            </div>
+          </dl>
+          <Stub
+            label={preview.stub.label}
+            numeral={preview.stub.numeral}
+            caption={preview.stub.caption}
+          />
+        </div>
+      ) : null}
 
       <button
         type="submit"
@@ -149,7 +187,7 @@ export function TrackingPanel({ item, onRegistered, onDuplicate }: TrackingPanel
             ? '오늘부터 추적 시작'
             : '선택한 날짜로 추적 시작'}
       </button>
-      <button type="button" className={buttons.secondary} onClick={() => open('already')}>
+      <button type="button" className={buttons.link} onClick={() => open('already')}>
         이미 가입했어요
       </button>
       {needsLogin ? <p className={styles.note}>카카오 로그인 후 추적이 시작돼요.</p> : null}

@@ -41,7 +41,7 @@ export function CopyLink({ url }: { url: string }) {
       <div className={styles.handoffRow}>
         <input className={styles.url} readOnly value={url} aria-label="해지 페이지 주소" />
         <button type="button" className={buttons.primary} onClick={() => void copy()}>
-          {state === 'copied' ? '복사됨 ✓' : '링크 복사'}
+          {state === 'copied' ? '복사됨' : '링크 복사'}
         </button>
       </div>
       <p className={styles.copyState} role="status">

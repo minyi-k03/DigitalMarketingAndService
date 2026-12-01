@@ -5,7 +5,6 @@ import { apiFetch } from '../api/client';
 import { buildLoginRedirect } from '../api/login-redirect';
 import { ME_QUERY_KEY, useMe } from '../api/me';
 import { BrandMark } from '../ui/BrandMark';
-import buttons from '../ui/buttons.module.css';
 import styles from './Layout.module.css';
 
 export function Layout() {
@@ -28,6 +27,9 @@ export function Layout() {
             </Link>
             {me.data ? (
               <nav className={styles.navLinks} aria-label="주요 메뉴">
+                <NavLink to="/" end className={styles.navLink}>
+                  무료체험
+                </NavLink>
                 <NavLink to="/trials" className={styles.navLink}>
                   내 체험
                 </NavLink>
@@ -42,15 +44,10 @@ export function Layout() {
           <div className={styles.actions}>
             {me.data ? (
               <>
-                <span className={styles.userChip}>
-                  <span className={styles.avatar} aria-hidden="true">
-                    {(me.data.nickname ?? '회').charAt(0)}
-                  </span>
-                  <span className={styles.nickname}>{me.data.nickname ?? '회원'}</span>
-                </span>
+                <span className={styles.nickname}>{me.data.nickname ?? '회원'}</span>
                 <button
                   type="button"
-                  className={buttons.utility}
+                  className={styles.textButton}
                   disabled={logout.isPending}
                   onClick={() => logout.mutate()}
                 >
@@ -59,7 +56,7 @@ export function Layout() {
               </>
             ) : me.data === null ? (
               <a
-                className={buttons.utility}
+                className={styles.textButton}
                 href={buildLoginRedirect(undefined, location.pathname + location.search)}
               >
                 로그인

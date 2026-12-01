@@ -13,7 +13,7 @@ export type ActionPresentation = {
    * `command`는 확인을 거쳐 API를 호출한다
    */
   kind: 'bridge' | 'refund' | 'command';
-  /** 화면의 유일한 파란 버튼 (DESIGN-notion: 파란색은 행동에만) */
+  /** 상태마다 하나뿐인 주 행동. 먹색 주 버튼이 된다 (DESIGN-ticket §7) */
   primary: boolean;
   confirm: ActionConfirm | null;
 };
@@ -62,7 +62,7 @@ const COMMANDS: Partial<Record<TrialAction, { label: string; confirm: ActionConf
   },
 };
 
-/** 한 카드에서 파란 버튼이 될 행동. 상태마다 하나뿐이고 응답이 필요한 MISSED_BILLED에는 없다 */
+/** 한 카드에서 주 버튼이 될 행동. 상태마다 하나뿐이고 응답이 필요한 MISSED_BILLED에는 없다 */
 const PRIMARY: Partial<Record<TrialStatus, TrialAction>> = {
   TRACKING: 'GO_TO_BRIDGE',
   CANCEL_ATTEMPTED: 'CONFIRM_CANCEL',

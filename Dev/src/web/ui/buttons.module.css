@@ -1,71 +1,83 @@
+/* DESIGN-ticket §7 버튼. 주 버튼은 먹색 면, 화면당 하나 */
 .base {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-xs);
   min-height: var(--tap-target);
-  border: 1px solid transparent;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-button);
   font-family: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color var(--t-hover) ease,
-    border-color var(--t-hover) ease,
-    box-shadow var(--t-hover) ease,
-    transform var(--t-press) var(--ease-out);
+    transform var(--t-press) var(--ease),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .base:active:not(:disabled) {
-  transform: scale(0.9);
+  transform: scale(0.97);
 }
 
-/* 화면의 유일한 파란 행동 */
+.base:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .primary {
   composes: base;
-  padding: 8px 24px;
-  border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
+  padding: 11px 18px;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
 }
 
-.primary:active:not(:disabled) {
-  background: var(--color-primary-active);
-}
-
+/* 보조 버튼: 투명 면 + 먹색 테두리 */
 .secondary {
   composes: base;
-  padding: 8px 24px;
-  border-color: var(--color-hairline);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
+  padding: 10px 16px;
+  border-color: var(--color-ink);
+  background: transparent;
   color: var(--color-ink);
-  box-shadow: var(--shadow-soft);
 }
 
-/* 내비게이션·목록 안에서 쓰는 작은 버튼 */
+/* 취소·로그아웃·날짜 수정처럼 조용한 작은 버튼 */
 .utility {
   composes: base;
-  padding: 4px 14px;
-  border-color: var(--color-hairline);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  padding: 6px 14px;
+  border-width: 1px;
+  border-color: var(--color-line);
+  background: var(--color-paper);
   color: var(--color-ink);
+  font-weight: 500;
+}
+
+/* 글자 링크 모양의 행동 (계속 쓸래요, 이미 직접 해지했어요) */
+.link {
+  composes: base;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .primary:hover:not(:disabled) {
-    background: var(--color-primary-active);
-    box-shadow: var(--shadow-soft);
+    background: #000000;
   }
 
   .secondary:hover:not(:disabled) {
-    background: var(--color-canvas-soft);
+    background: var(--color-paper);
   }
 
   .utility:hover:not(:disabled) {
-    background: var(--color-canvas-soft);
-    border-color: var(--color-field-border);
+    border-color: var(--color-ink-faint);
   }
 }

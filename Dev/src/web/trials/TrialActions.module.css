@@ -1,37 +1,42 @@
+/* 상세: 주 버튼을 전체 폭으로, 그 아래 보조 버튼 2열, 맨 아래 글자 링크 */
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs);
+  display: grid;
+  gap: 10px;
 }
 
-/* 와이어프레임 #3 카드 우측 행동 컬럼: 위 주요 버튼 + 아래 보조 버튼 나열 */
+.actions > a,
+.actions > button {
+  width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.quietRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+}
+
+/* 카드: 주 버튼 하나 + 글자 링크를 한 줄에 */
 .cardActions {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-xs);
-}
-
-.secondaryRow {
-  display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
+  align-items: center;
+  gap: 8px 18px;
 }
 
-.secondaryRow > * {
-  flex: 1 1 auto;
-}
+@media (max-width: 560px) {
+  .cardActions {
+    gap: 6px 14px;
+  }
 
-/* 글자만 있는 보조 행동. 터치 영역은 유지한다 */
-.quiet {
-  min-height: var(--tap-target);
-  padding: 4px var(--space-xs);
-  border: 0;
-  background: none;
-  color: var(--color-primary);
-  font: inherit;
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
+  .cardActions > a,
+  .cardActions > button {
+    font-size: 14px;
+  }
 }

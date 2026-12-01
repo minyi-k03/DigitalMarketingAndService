@@ -102,40 +102,42 @@ function TemplatePanel({
         실제로 결제된 날짜와 다를 수 있어 템플릿에는 넣지 않았어요.
       </p>
 
-      <div className={styles.langTabs} role="tablist" aria-label="템플릿 언어">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={lang === 'ko'}
-          className={styles.langTab}
-          onClick={() => switchLang('ko')}
-        >
-          한국어
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={lang === 'en'}
-          className={styles.langTab}
-          onClick={() => switchLang('en')}
-        >
-          English
-        </button>
-      </div>
+      <div className={styles.sheet}>
+        <div className={styles.langTabs} role="tablist" aria-label="템플릿 언어">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={lang === 'ko'}
+            className={styles.langTab}
+            onClick={() => switchLang('ko')}
+          >
+            한국어
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={lang === 'en'}
+            className={styles.langTab}
+            onClick={() => switchLang('en')}
+          >
+            English
+          </button>
+        </div>
 
-      <pre className={styles.text} lang={lang} tabIndex={0}>
-        {text}
-      </pre>
-      <button type="button" className={buttons.primary} onClick={() => void copy()}>
-        {state === 'copied' ? '템플릿 복사됨 ✓' : '템플릿 복사하기'}
-      </button>
-      <p className={styles.copyState} role="status">
-        {state === 'copied'
-          ? '복사했어요. 빈칸을 채워서 보내 주세요.'
-          : state === 'failed'
-            ? '복사하지 못했어요. 위 글을 길게 눌러 직접 복사해 주세요.'
-            : ''}
-      </p>
+        <pre className={styles.text} lang={lang} tabIndex={0}>
+          {text}
+        </pre>
+        <button type="button" className={buttons.primary} onClick={() => void copy()}>
+          {state === 'copied' ? '복사됨' : '템플릿 복사하기'}
+        </button>
+        <p className={styles.copyState} role="status">
+          {state === 'copied'
+            ? '복사했어요. 빈칸을 채워서 보내 주세요.'
+            : state === 'failed'
+              ? '복사하지 못했어요. 위 글을 길게 눌러 직접 복사해 주세요.'
+              : ''}
+        </p>
+      </div>
     </section>
   );
 }

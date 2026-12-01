@@ -1,130 +1,104 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: 14px;
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--container-wide);
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md) var(--space-xxl);
+  padding: 8px 24px 64px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 560px) {
   .page {
-    animation: pageEnter var(--t-ui) var(--ease-out);
+    padding: 4px 16px 48px;
   }
 }
 
 .heading {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.23;
-  letter-spacing: -0.625px;
+  line-height: 1.2;
 }
 
-/* 2열 KPI 카드: 누적 방어 금액이 첫눈에 읽히고 진행 중 건수가 옆에 균형 있게 놓인다 */
+/* 합계 숫자 두 개: 카드로 감싸지 않고 큰 숫자 + 작은 설명 */
 .summary {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 40px;
+  margin-bottom: 6px;
 }
 
-@media (min-width: 560px) {
+.figure {
+  margin-right: 6px;
+  font-family: var(--font-numeral);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.figureLabel {
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 560px) {
+  .heading {
+    font-size: 24px;
+  }
+
   .summary {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 6px 24px;
+  }
+
+  .figure {
+    font-size: 34px;
   }
 }
 
-.saved,
-.active {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-xxs);
-  padding: var(--space-md) var(--space-lg);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-}
-
-.label {
-  color: var(--color-ink-muted);
-  font-size: 14px;
-  line-height: 1.43;
-}
-
-.amount {
-  font-size: clamp(28px, 8vw, 38px);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: -1px;
-  font-variant-numeric: tabular-nums;
-}
-
-.count {
-  font-size: clamp(24px, 6vw, 30px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.4px;
-  font-variant-numeric: tabular-nums;
-}
-
-/* 세그먼트 탭 트랙 */
+/* 글자 탭: 지금 탭만 먹색 + 아래 2px 줄 */
 .tabs {
-  display: inline-flex;
-  align-self: flex-start;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .tab {
   display: inline-flex;
   align-items: center;
   min-height: var(--tap-target);
-  padding: 4px 16px;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-ink-secondary);
-  font-size: 14px;
+  margin-bottom: -1px;
+  padding: 8px 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-ink-soft);
   font-weight: 500;
   text-decoration: none;
-  transition:
-    background-color var(--t-hover) ease,
-    color var(--t-hover) ease,
-    transform var(--t-press) var(--ease-out);
-}
-
-.tab:active {
-  transform: scale(0.96);
+  transition: color 0.2s ease;
 }
 
 .tab[aria-current='page'] {
-  background: var(--color-ink-secondary);
-  color: var(--color-on-primary);
-  font-weight: 600;
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+  font-weight: 700;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tab:hover:not([aria-current='page']) {
-    background: var(--color-canvas-soft);
+  .tab:hover {
     color: var(--color-ink);
   }
 }
 
 .list {
   display: grid;
-  /* 와이어프레임 #3: 좌측 정보 + 우측 행동이 나란히 놓이는 가로형 카드 리스트 */
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-sm);
-  margin: 0;
+  gap: 14px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
 
 .skeletonCard {
-  height: 132px;
+  height: 150px;
 }
 
 .empty {
@@ -133,28 +107,15 @@
   align-items: flex-start;
   gap: var(--space-sm);
   padding: var(--space-lg);
-  border: 1px dashed var(--color-field-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
+  border: 1.5px dashed var(--color-line);
+  border-radius: var(--radius-ticket);
 }
 
 .emptyTitle {
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: 18px;
+  font-weight: 700;
 }
 
 .emptyDetail {
-  color: var(--color-ink-muted);
-}
-
-@keyframes pageEnter {
-  from {
-    opacity: 0.01;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+  color: var(--color-ink-soft);
 }

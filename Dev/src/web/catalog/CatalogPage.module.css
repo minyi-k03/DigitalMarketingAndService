@@ -1,159 +1,85 @@
-/* 문서의 hero-band: 컨테이너 안쪽 둥근 인디고 히어로 카드 (와이어프레임 #1 + DESIGN-notion) */
-.intro {
-  border-radius: var(--radius-xl);
-  background: var(--color-secondary);
-  color: var(--color-on-primary);
-  overflow: hidden;
-  box-shadow: var(--shadow-soft);
-}
-
-.introInner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md) var(--space-xl);
-  padding: var(--space-xl) var(--space-lg);
-}
-
-@media (min-width: 720px) {
-  .introInner {
-    padding: var(--space-xxl) var(--space-xl);
-  }
-}
-
-.introText {
-  flex: 1 1 18em;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-sm);
-}
-
-.introTitle {
-  font-size: clamp(24px, 5vw, 34px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-}
-
-.introLead {
-  font-size: 15px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.88);
-}
-
-.introAction {
-  margin-top: var(--space-xxs);
-}
-
-/* 장식용 스티커 타일 묶음: PC/태블릿에서만 보이고, 모바일 높이는 낮게 유지한다 */
-.stickers {
-  display: none;
-}
-
-@media (min-width: 720px) {
-  .stickers {
-    display: grid;
-    grid-template-columns: repeat(2, 52px);
-    gap: var(--space-xs);
-    padding: var(--space-xs);
-  }
-}
-
-.sticker {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: var(--radius-lg);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.25px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
-}
-
-.stickerSky {
-  background: var(--color-accent-sky);
-  color: #0b2c4d;
-  transform: rotate(-4deg);
-}
-
-.stickerPurple {
-  background: var(--color-accent-purple);
-  color: var(--color-accent-purple-deep);
-  transform: rotate(5deg);
-}
-
-.stickerGreen {
-  background: var(--color-accent-green);
-  color: var(--color-on-primary);
-  transform: rotate(3deg);
-}
-
-.stickerOrange {
-  background: var(--color-accent-orange);
-  color: var(--color-on-primary);
-  transform: rotate(-5deg);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .introTitle {
-    animation: heroRise var(--t-enter) var(--ease-out) both;
-  }
-
-  .introLead {
-    animation: heroRise var(--t-enter) var(--ease-out) 50ms both;
-  }
-
-  .introAction {
-    animation: heroRise var(--t-enter) var(--ease-out) 100ms both;
-  }
-
-  .stickerSky {
-    animation: stickerFloatA 5.5s ease-in-out infinite;
-  }
-
-  .stickerPurple {
-    animation: stickerFloatB 6.2s ease-in-out infinite;
-  }
-
-  .stickerGreen {
-    animation: stickerFloatB 6.8s ease-in-out infinite;
-  }
-
-  .stickerOrange {
-    animation: stickerFloatA 5.9s ease-in-out infinite;
-  }
-}
-
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: 14px;
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--container-wide);
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md) var(--space-xxl);
+  padding: 8px 24px 64px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 560px) {
   .page {
-    animation: pageEnter var(--t-ui) var(--ease-out);
+    padding: 4px 16px 48px;
+  }
+}
+
+/* 로그아웃 소개 티켓 */
+.introMain {
+  align-content: center;
+  gap: var(--space-xs);
+  padding: 28px 30px;
+}
+
+.introTitle {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.introLead {
+  max-width: 34em;
+  color: var(--color-ink-soft);
+}
+
+.introStub {
+  color: var(--color-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.introCta {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .introMain {
+    padding: 18px 14px 18px 18px;
+  }
+
+  .introTitle {
+    font-size: 22px;
+  }
+
+  .introLead {
+    font-size: 14px;
+  }
+
+  .introCta {
+    font-size: 12.5px;
   }
 }
 
 .filters {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: 14px;
+  margin-top: 6px;
 }
 
 .heading {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.23;
-  letter-spacing: -0.625px;
+  line-height: 1.2;
+}
+
+@media (max-width: 560px) {
+  .heading {
+    font-size: 24px;
+  }
 }
 
 .search {
@@ -163,7 +89,7 @@
 
 .searchIcon {
   position: absolute;
-  left: 12px;
+  left: 14px;
   top: 50%;
   width: 18px;
   height: 18px;
@@ -174,22 +100,23 @@
 
 .input {
   width: 100%;
-  min-height: var(--tap-target);
-  padding: 6px var(--space-sm) 6px 38px;
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-xs);
-  background: var(--color-surface);
+  height: 46px;
+  padding: 0 14px 0 42px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  background: var(--color-field);
   color: var(--color-ink);
   font: inherit;
   font-size: 15px;
-  transition:
-    border-color var(--t-hover) ease,
-    box-shadow var(--t-hover) ease;
+  transition: border-color 0.2s ease;
+}
+
+.input::placeholder {
+  color: var(--color-placeholder);
 }
 
 .input:focus {
-  box-shadow: var(--shadow-soft);
-  border-color: var(--color-primary);
+  border-color: var(--color-ink);
 }
 
 .visuallyHidden {
@@ -201,58 +128,75 @@
   white-space: nowrap;
 }
 
-.chips {
+/*
+  분야 글자 탭: 선택한 탭 아래 밑줄이 미끄러진다.
+  가로 스크롤 상자는 밖으로 나간 포커스 링을 자르므로, 탭에 좌우 4px 여백을 두고 링을 안쪽에 그린다.
+  여백만큼 상자를 왼쪽으로 당겨 첫 글자를 검색 칸과 맞춘다.
+*/
+.tabs {
+  position: relative;
   display: flex;
-  gap: var(--space-xs);
+  gap: 14px;
+  margin-left: -4px;
   overflow-x: auto;
-  padding-bottom: var(--space-xxs);
-  scrollbar-width: thin;
+  border-bottom: 1px solid var(--color-line);
+  scrollbar-width: none;
 }
 
-.chip {
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
   flex: none;
   min-height: var(--tap-target);
-  padding: 4px 14px;
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  color: var(--color-ink);
+  /* 좌우 4px는 CatalogPage.tsx의 TAB_PADDING과 같다 */
+  padding: 8px 4px 10px;
+  border: 0;
+  background: none;
+  color: var(--color-ink-soft);
   font: inherit;
-  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color var(--t-hover) ease,
-    border-color var(--t-hover) ease,
-    color var(--t-hover) ease,
-    transform var(--t-press) var(--ease-out);
+  transition: color 0.2s ease;
 }
 
-.chip:active {
-  transform: scale(0.95);
+.tab[aria-pressed='true'] {
+  color: var(--color-ink);
+  font-weight: 700;
 }
 
-.chip[aria-pressed='true'] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: var(--color-on-primary);
-  font-weight: 600;
+.tab:focus-visible {
+  outline-offset: -3px;
+  border-radius: 6px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .chip:hover:not([aria-pressed='true']) {
-    background: var(--color-canvas-soft);
-    border-color: var(--color-field-border);
+  .tab:hover {
+    color: var(--color-ink);
   }
 }
 
+.indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-ink);
+  transition:
+    transform 0.34s var(--ease),
+    width 0.34s var(--ease);
+}
+
 .count {
+  color: var(--color-ink-soft);
   font-size: 14px;
-  color: var(--color-ink-muted);
 }
 
 .grid {
   display: grid;
-  gap: var(--space-sm);
+  gap: 14px;
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
@@ -265,66 +209,14 @@
   }
 }
 
-@media (min-width: 1000px) {
-  .grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.grid > li {
+  display: grid;
 }
 
-.card,
-.cardStopped {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
-  height: 100%;
-  padding: var(--space-md);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  text-decoration: none;
-  transition:
-    transform var(--t-hover) var(--ease-out),
-    box-shadow var(--t-hover) var(--ease-out),
-    border-color var(--t-hover) ease;
-}
-
-.card:active {
-  transform: scale(0.985);
-}
-
-.chevron {
-  flex: none;
-  margin-left: auto;
-  color: var(--color-ink-faint);
-  font-size: 20px;
-  line-height: 1;
-  transition:
-    transform var(--t-hover) var(--ease-out),
-    color var(--t-hover) ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .card:hover {
-    transform: translateY(-2px);
-    border-color: var(--color-field-border);
-    box-shadow: var(--shadow-soft);
-  }
-
-  .card:hover .chevron {
-    transform: translateX(2px);
-    color: var(--color-primary);
-  }
-}
-
-/* 게시 중단: 점선 + 옅은 바탕. 숨기지 않고 목록에 남긴다 (D-13) */
-.cardStopped {
-  border-style: dashed;
-  background: var(--color-canvas-soft);
-}
-
-.cardStopped .cardHead {
-  opacity: 0.6;
+.cardMain {
+  align-content: space-between;
+  gap: 10px;
+  padding: 16px 18px 14px;
 }
 
 .cardHead {
@@ -340,30 +232,34 @@
 }
 
 .name {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
 
-.sub,
-.note {
-  font-size: 14px;
-  line-height: 1.43;
-  color: var(--color-ink-muted);
+.meta {
+  color: var(--color-ink-soft);
+  font-size: 13.5px;
 }
 
-.note {
-  margin-top: auto;
-  padding-top: var(--space-xs);
-  border-top: 1px solid var(--color-hairline);
+.meta b {
+  margin-left: 8px;
+  color: var(--color-ink);
+  font-weight: 600;
 }
 
-.badges {
+.facts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-xs);
+  gap: 4px 12px;
+}
+
+.note {
+  color: var(--color-ink-soft);
+  font-size: 13.5px;
 }
 
 .skeleton {
@@ -373,50 +269,8 @@
 
 .empty {
   padding: var(--space-xxl) var(--space-md);
-  border: 1px dashed var(--color-field-border);
-  border-radius: var(--radius-lg);
-  color: var(--color-ink-muted);
+  border: 1.5px dashed var(--color-line);
+  border-radius: var(--radius-ticket);
+  color: var(--color-ink-soft);
   text-align: center;
-}
-
-@keyframes heroRise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes pageEnter {
-  from {
-    opacity: 0.01;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes stickerFloatA {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-4deg);
-  }
-  50% {
-    transform: translateY(-5px) rotate(-2deg);
-  }
-}
-
-@keyframes stickerFloatB {
-  0%,
-  100% {
-    transform: translateY(0) rotate(4deg);
-  }
-  50% {
-    transform: translateY(5px) rotate(2deg);
-  }
 }

@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { loginErrorNotice } from '../api/login-error';
 import { buildLoginRedirect } from '../api/login-redirect';
 import { useMe } from '../api/me';
-import buttons from '../ui/buttons.module.css';
 import { ErrorNotice } from '../ui/ErrorNotice';
+import { Stub } from '../ui/Stub';
+import ticket from '../ui/ticket.module.css';
 import { useCatalogList, type CatalogItemPublicView } from './api';
 import { filterCatalog, reconcileQuery, type CategoryFilter, type ServiceCategory } from './filter';
 import { categoryLabel, retentionText } from './labels';
-import { Badge, DifficultyBadge, Logo, won } from './parts';
+import { DifficultyBadge, Logo, won } from './parts';
 import styles from './CatalogPage.module.css';
 
 const CATEGORIES: ServiceCategory[] = [
@@ -59,29 +60,27 @@ export function CatalogPage() {
   return (
     <div className={styles.page}>
       {me.data === null ? (
-        <section className={styles.intro} aria-label="구독컷 소개">
-          <div className={styles.introInner}>
-            <div className={styles.introText}>
-              <h1 className={styles.introTitle}>무료체험, 결제되기 전에 끝내세요</h1>
-              <p className={styles.introLead}>
-                카드 연동 없이 안전하게 해지할 마지막 날을 알려드려요.
-              </p>
-              <div className={styles.introAction}>
-                <a
-                  className={buttons.primary}
-                  href={buildLoginRedirect(undefined, location.pathname + location.search)}
-                >
-                  카카오로 시작하기
-                </a>
-              </div>
-            </div>
-            <div className={styles.stickers} aria-hidden="true">
-              <span className={`${styles.sticker} ${styles.stickerSky}`}>D-3</span>
-              <span className={`${styles.sticker} ${styles.stickerPurple}`}>1초</span>
-              <span className={`${styles.sticker} ${styles.stickerGreen}`}>해지</span>
-              <span className={`${styles.sticker} ${styles.stickerOrange}`}>₩0</span>
-            </div>
+        // 로그아웃 상태의 소개 티켓. 노란 스텁이 로그인 버튼이다 (DESIGN-ticket §8)
+        <section
+          className={`${ticket.ticket} ${ticket.intro} ${ticket.hot}`}
+          aria-label="구독컷 소개"
+        >
+          <div className={`${ticket.main} ${styles.introMain}`}>
+            <h1 className={styles.introTitle}>무료체험, 결제되기 전에 끝내세요</h1>
+            <p className={styles.introLead}>
+              카드 연동 없이 안전하게 해지할 마지막 날을 알려드려요.
+            </p>
           </div>
+          <a
+            className={`${ticket.stub} ${styles.introStub}`}
+            href={buildLoginRedirect(undefined, location.pathname + location.search)}
+            aria-label="카카오로 1초 만에 시작하기"
+          >
+            <span className={ticket.numeral}>
+              1<small className={ticket.unit}>초</small>
+            </span>
+            <span className={styles.introCta}>카카오로 시작</span>
+          </a>
         </section>
       ) : null}
 
@@ -128,19 +127,7 @@ export function CatalogPage() {
             }}
           />
         </div>
-        <div className={styles.chips} role="group" aria-label="분야">
-          {(['ALL', ...CATEGORIES] as CategoryFilter[]).map((c) => (
-            <button
-              key={c}
-              type="button"
-              className={styles.chip}
-              aria-pressed={category === c}
-              onClick={() => update({ category: c })}
-            >
-              {c === 'ALL' ? '전체' : categoryLabel(c)}
-            </button>
-          ))}
-        </div>
+        <CategoryTabs category={category} onChange={(c) => update({ category: c })} />
       </div>
 
       {catalog.isPending ? (
@@ -179,40 +166,98 @@ export function CatalogPage() {
   );
 }
 
+/** `.tab`의 좌우 padding(px). CatalogPage.module.css와 같은 값이어야 한다 */
+const TAB_PADDING = 4;
+
+/** 분야 글자 탭. 선택한 탭 아래 밑줄이 미끄러져 옮겨 간다 (DESIGN-ticket §7·§9) */
+function CategoryTabs({
+  category,
+  onChange,
+}: {
+  category: CategoryFilter;
+  onChange: (c: CategoryFilter) => void;
+}) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+
+  useLayoutEffect(() => {
+    let cancelled = false;
+    const measure = () => {
+      if (cancelled) return;
+      const active = listRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      // 탭 좌우 안쪽 여백(포커스 링 자리)을 빼서 밑줄을 글자 폭에 맞춘다
+      if (active) {
+        setIndicator({
+          left: active.offsetLeft + TAB_PADDING,
+          width: active.offsetWidth - TAB_PADDING * 2,
+        });
+      }
+    };
+    measure();
+    // 글꼴이 늦게 도착하면 글자 폭이 바뀐다
+    void document.fonts?.ready.then(measure);
+    window.addEventListener('resize', measure);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('resize', measure);
+    };
+  }, [category]);
+
+  return (
+    <div ref={listRef} className={styles.tabs} role="group" aria-label="분야">
+      {(['ALL', ...CATEGORIES] as CategoryFilter[]).map((c) => (
+        <button
+          key={c}
+          type="button"
+          className={styles.tab}
+          aria-pressed={category === c}
+          onClick={() => onChange(c)}
+        >
+          {c === 'ALL' ? '전체' : categoryLabel(c)}
+        </button>
+      ))}
+      {indicator ? (
+        <span
+          className={styles.indicator}
+          aria-hidden="true"
+          style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 function CatalogCard({ item }: { item: CatalogItemPublicView }) {
   const stopped = item.publicationStatus === 'UNPUBLISHED';
   return (
     <Link
       to={`/catalog/${encodeURIComponent(item.id)}`}
-      className={stopped ? styles.cardStopped : styles.card}
+      className={`${ticket.ticket} ${ticket.card} ${ticket.lift} ${stopped ? ticket.stopped : ''}`}
     >
-      <div className={styles.cardHead}>
-        <Logo item={item} />
-        <div className={styles.cardTitle}>
-          <p className={styles.name}>{item.name}</p>
-          <p className={styles.sub}>
-            {categoryLabel(item.serviceCategory)} · 월 {won(item.monthlyPrice)}
-          </p>
+      <div className={`${ticket.main} ${styles.cardMain}`}>
+        <div className={styles.cardHead}>
+          <Logo item={item} muted={stopped} />
+          <div className={styles.cardTitle}>
+            <p className={styles.name}>{item.name}</p>
+            <p className={styles.meta}>
+              {categoryLabel(item.serviceCategory)}
+              <b>월 {won(item.monthlyPrice)}</b>
+            </p>
+          </div>
         </div>
-        <span className={styles.chevron} aria-hidden="true">
-          ›
-        </span>
+        {stopped ? (
+          <p className={styles.note}>새로 추적할 수 없어요</p>
+        ) : (
+          <div className={styles.facts}>
+            <DifficultyBadge level={item.darkPatternLevel} />
+            <span className={styles.note}>{retentionText(item.accessRetentionPolicy).short}</span>
+          </div>
+        )}
       </div>
       {stopped ? (
-        <>
-          <div className={styles.badges}>
-            <Badge>게시 중단</Badge>
-          </div>
-          <p className={styles.note}>새로 추적할 수 없어요</p>
-        </>
+        <Stub label="게시 중단" numeral={false} />
       ) : (
-        <>
-          <div className={styles.badges}>
-            <DifficultyBadge level={item.darkPatternLevel} />
-            <Badge>{`무료체험 ${item.defaultTrialDays}일`}</Badge>
-          </div>
-          <p className={styles.note}>{retentionText(item.accessRetentionPolicy).short}</p>
-        </>
+        <Stub label={String(item.defaultTrialDays)} unit="일" numeral caption="무료체험" />
       )}
     </Link>
   );

@@ -1,16 +1,22 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { todayKst } from '../../shared/kst-date';
 import { ApiRequestError } from '../api/client';
 import { Badge, Logo } from '../catalog/parts';
 import buttons from '../ui/buttons.module.css';
+import { shortDate } from '../ui/date-label';
 import { won } from '../ui/money';
 import { ErrorNotice } from '../ui/ErrorNotice';
 import skeleton from '../ui/skeleton.module.css';
+import { Stub } from '../ui/Stub';
+import { ticketToneClass } from '../ui/ticket-tone';
+import ticket from '../ui/ticket.module.css';
 import { canEdit } from './actions';
 import { useTrial, type TrialRecordView } from './api';
-import { dDayUrgency } from './dday';
 import { EditDatesSheet } from './EditDatesSheet';
 import { statusBadge } from './labels';
+import { railMarks } from './rail';
+import { trialStub } from './stub';
 import { TrialActions } from './TrialActions';
 import styles from './TrialDetail.module.css';
 
@@ -64,8 +70,9 @@ export function TrialDetail() {
 
 function DetailBody({ record }: { record: TrialRecordView }) {
   const [editing, setEditing] = useState(false);
+  const stub = trialStub(record);
   const badge = statusBadge(record.status);
-  const urgency = dDayUrgency(record.dDayLabel);
+  const ended = stub.tone === 'quiet';
   const logo = {
     name: record.catalogItemName,
     ...(record.catalogItemLogoUrl !== undefined && { logoUrl: record.catalogItemLogoUrl }),
@@ -81,78 +88,104 @@ function DetailBody({ record }: { record: TrialRecordView }) {
         </p>
       ) : null}
 
-      <section className={styles.heroCard} aria-label="체험 요약">
-        <header className={styles.head}>
-          <Logo item={logo} size="lg" />
-          <div className={styles.headText}>
-            <div className={styles.titleRow}>
+      <section
+        className={`${ticket.ticket} ${ticket.detail} ${ticketToneClass(stub.tone)}`}
+        aria-label="체험 요약"
+      >
+        <div className={`${ticket.main} ${styles.main}`}>
+          <header className={styles.head}>
+            <Logo item={logo} size="lg" />
+            <div className={styles.headText}>
               <h1 className={styles.name}>{record.catalogItemName}</h1>
-              {record.dDayLabel ? (
-                <span className={`${styles.dday} ${styles[`dday_${urgency}`]}`}>
-                  {record.dDayLabel}
-                </span>
-              ) : null}
+              <Badge tone={badge.tone}>{badge.text}</Badge>
             </div>
-            <Badge tone={badge.tone}>{badge.text}</Badge>
-          </div>
-        </header>
-
-        <div className={styles.timeline} aria-label="체험 일정 요약">
-          <div className={styles.timelineStep}>
-            <span className={`${styles.dot} ${styles.dotDone}`} aria-hidden="true" />
-            <span className={styles.stepLabel}>시작일</span>
-            <span className={styles.stepDate}>{record.startDate}</span>
-          </div>
-          <span className={styles.connector} aria-hidden="true" />
-          <div className={styles.timelineStep}>
-            <span className={`${styles.dot} ${styles.dotSafe}`} aria-hidden="true" />
-            <span className={styles.stepLabel}>안전 만료일</span>
-            <span className={styles.stepDate}>{record.safeEndDate}</span>
-          </div>
-          <span className={styles.connector} aria-hidden="true" />
-          <div className={styles.timelineStep}>
-            <span className={styles.dot} aria-hidden="true" />
-            <span className={styles.stepLabel}>결제 예정일</span>
-            <span className={styles.stepDate}>{record.billingDate}</span>
-          </div>
+          </header>
+          {ended ? null : <Rail record={record} />}
+          <dl className={`${ticket.dates} ${styles.dates}`}>
+            <div>
+              <dt>시작</dt>
+              <dd>{shortDate(record.startDate)}</dd>
+            </div>
+            <div className={ended ? undefined : ticket.safe}>
+              <dt>안전 만료</dt>
+              <dd>{shortDate(record.safeEndDate)}</dd>
+            </div>
+            <div className={ended ? undefined : ticket.bill}>
+              <dt>결제 예정</dt>
+              <dd>{shortDate(record.billingDate)}</dd>
+            </div>
+          </dl>
         </div>
-
-        <TrialActions
-          record={record}
-          allowDirectCancel
-          trailing={
-            canEdit(record.status) ? (
-              <button type="button" className={buttons.utility} onClick={() => setEditing(true)}>
-                날짜 수정
-              </button>
-            ) : null
-          }
-        />
+        <Stub label={stub.label} numeral={stub.numeral} caption={stub.caption} />
       </section>
 
+      <TrialActions
+        record={record}
+        allowDirectCancel
+        trailing={
+          canEdit(record.status) ? (
+            <button type="button" className={buttons.link} onClick={() => setEditing(true)}>
+              날짜 수정
+            </button>
+          ) : null
+        }
+      />
+
       <dl className={styles.facts}>
-        <dt>시작일</dt>
-        <dd>{record.startDate}</dd>
-        <dt>체험 일수</dt>
-        <dd>{record.trialDays}일</dd>
-        <dt>결제 예정일</dt>
-        <dd>{record.billingDate}</dd>
-        <dt>안전 만료일</dt>
-        <dd>
-          {record.safeEndDate}
-          {record.bufferApplied ? (
-            <span className={styles.hint}>결제 예정일보다 하루 앞서요</span>
-          ) : null}
-        </dd>
+        <div>
+          <dt>체험 일수</dt>
+          <dd>{record.trialDays}일</dd>
+        </div>
+        <div>
+          <dt>안전 만료일</dt>
+          <dd>
+            {record.safeEndDate}
+            {record.bufferApplied ? (
+              <span className={styles.hint}>해외 결제라 결제 예정일보다 하루 앞서요</span>
+            ) : null}
+          </dd>
+        </div>
+        <div>
+          <dt>결제 예정일</dt>
+          <dd>{record.billingDate}</dd>
+        </div>
         {record.savedAmount !== null ? (
-          <>
-            <dt>방어한 금액</dt>
+          <div>
+            <dt>지킨 금액</dt>
             <dd>{won(record.savedAmount)}</dd>
-          </>
+          </div>
         ) : null}
       </dl>
 
       {editing ? <EditDatesSheet record={record} onClose={() => setEditing(false)} /> : null}
+    </div>
+  );
+}
+
+/** 시작일부터 결제 예정일까지, 오늘이 어디쯤인지. 화면에 들어올 때 한 번 채워진다 */
+function Rail({ record }: { record: TrialRecordView }) {
+  const today = todayKst({ now: () => new Date() });
+  const { todayPct, safePct } = railMarks({ ...record, today });
+  const [filled, setFilled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setFilled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div className={`${styles.rail} ${filled ? styles.railOn : ''}`} aria-hidden="true">
+      {/* 양 끝에서 글자가 레일 밖으로 나가지 않게 16px 안쪽으로 묶는다 */}
+      <span
+        className={styles.today}
+        style={{ left: `clamp(16px, ${todayPct}%, calc(100% - 16px))` }}
+      >
+        오늘
+      </span>
+      <div className={styles.track}>
+        <span className={styles.warn} style={{ left: `${safePct}%`, width: `${100 - safePct}%` }} />
+        <span className={styles.fill} style={{ width: filled ? `${todayPct}%` : 0 }} />
+      </div>
+      <span className={styles.billMark} />
     </div>
   );
 }

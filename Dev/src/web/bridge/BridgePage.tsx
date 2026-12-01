@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { toApiError } from '../api/client';
 import { Badge, Logo } from '../catalog/parts';
 import buttons from '../ui/buttons.module.css';
+import { shortDate } from '../ui/date-label';
 import { ErrorNotice } from '../ui/ErrorNotice';
 import skeleton from '../ui/skeleton.module.css';
 import { useRefreshTrials } from '../trials/api';
@@ -133,7 +134,7 @@ function BridgeBody({ view, backTo }: { view: BridgeView; backTo: string }) {
           다음 달 결제를 막기 위한 해지 방법이에요. 이 화면에서는 체험 기록이 바뀌지 않아요.
         </p>
       ) : null}
-      <p className={styles.note}>{retentionNote(view.accessRetentionPolicy)}</p>
+      <p className={styles.lead}>{retentionNote(view.accessRetentionPolicy)}</p>
 
       {failure ? <ErrorNotice title={failure.title} detail={failure.detail} /> : null}
 
@@ -220,13 +221,18 @@ function GuideSection({ view, note }: { view: BridgeView; note: string | null })
     <section className={styles.section}>
       <div className={styles.guideHead}>
         <h2 className={styles.heading}>해지 방법</h2>
-        <span className={styles.verified}>{view.lastVerifiedAt} 확인</span>
+        <span className={styles.verified}>{shortDate(view.lastVerifiedAt)} 확인</span>
       </div>
       {note ? <p className={styles.hint}>{note}</p> : null}
       <ol className={styles.steps}>
         {view.escapeGuideSteps.map((step, index) => (
           // 안내 문구는 같은 문장이 반복될 수 있어 순서까지 키에 넣는다
-          <li key={`${index}-${step}`}>{step}</li>
+          <li key={`${index}-${step}`}>
+            <span className={styles.stepNo} aria-hidden="true">
+              {index + 1}
+            </span>
+            <p>{step}</p>
+          </li>
         ))}
       </ol>
     </section>
@@ -266,36 +272,71 @@ function ReasonSection({
     });
   }
 
+  const chosen = select.isPending || select.isSuccess ? select.variables : undefined;
+
   return (
-    <section className={styles.section}>
-      <h2 className={styles.heading}>왜 해지하려고 하세요?</h2>
-      <p className={styles.hint}>
-        {handoff
-          ? '하나를 누르면 PC에서 열 수 있는 링크를 알려 드려요.'
-          : '하나를 누르면 바로 해지 페이지로 이동해요.'}
-      </p>
-      <div className={styles.reasons} role="group" aria-label="해지하려는 이유">
-        {reasons.map((reason) => (
-          <button
-            key={reason}
-            type="button"
-            className={styles.reason}
-            // 성공한 뒤에는 새로 불러온 화면(재진입)으로 바뀔 때까지 다시 누를 수 없게 한다. 두 번 보내면 409가 난다
-            disabled={select.isPending || select.isSuccess}
-            onClick={() => choose(reason)}
-          >
-            <span>
-              {select.isPending && select.variables === reason
-                ? '이동하는 중…'
-                : exitReasonLabel(reason)}
-            </span>
-            <span className={styles.reasonChevron} aria-hidden="true">
-              ›
-            </span>
-          </button>
-        ))}
-      </div>
-    </section>
+    <div className={styles.pollStack}>
+      <CutLine snipped={chosen !== undefined} />
+      <section className={styles.section}>
+        <h2 className={styles.heading}>왜 해지하려고 하세요?</h2>
+        <p className={styles.hint}>
+          {handoff
+            ? '하나를 누르면 PC에서 열 수 있는 링크를 알려 드려요.'
+            : '하나를 누르면 바로 해지 페이지로 이동해요.'}
+        </p>
+        <div className={styles.reasons} role="group" aria-label="해지하려는 이유">
+          {reasons.map((reason) => (
+            <button
+              key={reason}
+              type="button"
+              className={`${styles.reason} ${chosen === reason ? styles.picked : ''}`}
+              // 성공한 뒤에는 새로 불러온 화면(재진입)으로 바뀔 때까지 다시 누를 수 없게 한다. 두 번 보내면 409가 난다
+              disabled={select.isPending || select.isSuccess}
+              onClick={() => choose(reason)}
+            >
+              <span>
+                {select.isPending && select.variables === reason
+                  ? '이동하는 중…'
+                  : exitReasonLabel(reason)}
+              </span>
+              <span className={styles.reasonChevron} aria-hidden="true">
+                ›
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/**
+ * 안내와 행동을 가르는 절취선 (DESIGN-ticket §7·§8). 화면에 들어올 때 선이 그어지고 가위가 한 번 찰칵하며,
+ * 사유를 고르면 선이 양쪽으로 갈라진다. 해지 브릿지에 한 번만 쓴다.
+ */
+function CutLine({ snipped }: { snipped: boolean }) {
+  return (
+    <div className={`${styles.cut} ${snipped ? styles.snipped : ''}`}>
+      <i className={styles.cutLeft} />
+      <svg
+        className={styles.scissors}
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <circle cx="6" cy="6" r="3" />
+        <circle cx="6" cy="18" r="3" />
+        <path d="M8.6 7.6L20 18M8.6 16.4L20 6" />
+      </svg>
+      <span>여기서부터 해지를 시작해요</span>
+      <i className={styles.cutRight} />
+    </div>
   );
 }
 
@@ -318,7 +359,7 @@ function BrokenLinkReportSection({ trialRecordId }: { trialRecordId: string }) {
   }
 
   return (
-    <section className={styles.section}>
+    <section className={styles.report}>
       <h2 className={styles.heading}>경로가 달라졌나요?</h2>
       <p className={styles.hint}>
         링크가 열리지 않거나 안내 순서가 실제 화면과 다르면 알려 주세요.
@@ -329,7 +370,7 @@ function BrokenLinkReportSection({ trialRecordId }: { trialRecordId: string }) {
           <button
             key={target}
             type="button"
-            className={buttons.utility}
+            className={buttons.secondary}
             disabled={report.isPending}
             onClick={() => submit(target)}
           >

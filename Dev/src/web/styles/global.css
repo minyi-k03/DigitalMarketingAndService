@@ -1,13 +1,16 @@
 @import './tokens.css';
 
-/* Hi-Fi 화면 전환·피드백용 모션 토큰 (색·글꼴·간격 토큰은 tokens.css 유지) */
+/* 모션 토큰 (DESIGN-ticket §9). 이징은 하나만 쓴다 */
 :root {
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
-  --t-press: 130ms;
-  --t-hover: 170ms;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
+  --t-press: 160ms;
+  --t-hover: 320ms;
+  --t-sheet: 320ms;
+  --t-toast: 300ms;
+
+  /* 이전 이름. 관리 콘솔을 옮기면 지운다 */
+  --ease-out: var(--ease);
   --t-ui: 220ms;
-  --t-enter: 280ms;
 }
 
 *,
@@ -22,18 +25,15 @@ html {
 
 body {
   margin: 0;
-  background: var(--color-canvas-soft);
+  background: var(--color-concrete);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.6;
   /* 한글이 단어 중간에서 줄바꿈되지 않게 한다 */
   word-break: keep-all;
   overflow-wrap: break-word;
-  font-feature-settings:
-    'lnum' 1,
-    'locl' 1;
 }
 
 h1,
@@ -43,14 +43,19 @@ p {
   margin: 0;
 }
 
-a {
-  color: var(--color-primary);
+h1,
+h2 {
+  letter-spacing: -0.015em;
 }
 
-/* 키보드 포커스는 파란색(행동 신호)으로 보인다 */
+a {
+  color: var(--color-ink);
+  text-underline-offset: 3px;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-primary);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -59,6 +64,9 @@ a {
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    /* 지연이 남으면 결과(예: 시간 레일의 '오늘')가 늦게 보인다 */
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }

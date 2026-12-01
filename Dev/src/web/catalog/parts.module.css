@@ -1,90 +1,71 @@
+/* 모노그램: 흰 타일 + 먹색 테두리 + 숫자 글꼴 첫 글자 */
 .logo,
 .logoLg {
   flex: none;
   display: grid;
   place-items: center;
   object-fit: cover;
-  background: var(--color-canvas-soft);
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  color: var(--color-ink-muted);
-  font-weight: 700;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-field);
+  background: var(--color-field);
+  color: var(--color-ink);
+  font-family: var(--font-numeral);
+  font-weight: 800;
+  line-height: 1;
 }
 
 .logo {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-md);
-  font-size: 18px;
-}
-
-.logoLg {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-lg);
+  width: 40px;
+  height: 40px;
   font-size: 22px;
 }
 
-/* 이니셜 타일 전용 스티커 팔레트 연한 톤 (DESIGN-notion) */
-.tone_sky {
-  background: #eaf4fd;
-  color: #0d5ea6;
+.logoLg {
+  width: 52px;
+  height: 52px;
+  font-size: 28px;
 }
 
-.tone_purple {
-  background: #f3ebfd;
-  color: #4b2673;
+@media (max-width: 560px) {
+  .logoLg {
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+  }
 }
 
-.tone_teal {
-  background: #e7f5f4;
-  color: #146663;
+.muted {
+  border-color: var(--color-ink-faint);
+  background: transparent;
+  color: var(--color-ink-soft);
 }
 
-.tone_orange {
-  background: #fff1e6;
-  color: var(--color-accent-orange-deep);
-}
-
-.tone_green {
-  background: #e8f6ec;
-  color: #0b6b21;
-}
-
-.tone_pink {
-  background: #ffeaf6;
-  color: #8c1d63;
-}
-
-/* 문서에 오류·경고 전용 색이 없어 스티커 팔레트의 주황·초록을 쓴다. 강도는 채움 → 옅은 채움 → 옅은 초록 순이고, 글자(상·중·하)로도 구분한다 */
-.badge {
+/* 해지 난이도 막대 */
+.diff {
   display: inline-flex;
   align-items: center;
-  padding: 2px var(--space-xs);
-  border-radius: var(--radius-full);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.33;
-  letter-spacing: 0.125px;
+  gap: var(--space-xs);
+  font-size: 14px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-.bad {
-  background: var(--color-accent-orange-deep);
-  color: var(--color-on-primary);
+.bars {
+  display: inline-flex;
+  gap: 3px;
 }
 
-.warn {
-  background: #fff1e6;
-  color: #793400;
+.bars i {
+  width: 16px;
+  height: 7px;
+  border-radius: var(--radius-bar);
+  background: var(--color-bar-empty);
 }
 
-.good {
-  background: #e8f6ec;
-  color: #0b6b21;
+.bars i.filled {
+  background: var(--color-ink);
 }
 
-.plain {
-  background: var(--color-canvas-soft);
-  color: var(--color-ink-secondary);
-  border: 1px solid var(--color-hairline);
+.hard .bars i.filled {
+  background: var(--color-alarm);
 }

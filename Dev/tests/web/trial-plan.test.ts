@@ -1,6 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import { parseKstDate } from '../../src/shared/kst-date';
-import { previewTrialPlan, startDateMessage } from '../../src/web/catalog/trial-plan';
+import {
+  previewDDayLabel,
+  previewTrialPlan,
+  startDateMessage,
+} from '../../src/web/catalog/trial-plan';
+
+describe('등록 미리보기 D-Day 표기는 서버 규칙(SPEC §13)과 같다 [T26][S8]', () => {
+  const plan = {
+    billingDate: parseKstDate('2026-12-04'),
+    safeEndDate: parseKstDate('2026-12-03'),
+  };
+
+  it('안전 만료일 전이면 D-n', () => {
+    expect(previewDDayLabel(plan, parseKstDate('2026-12-01'))).toBe('D-2');
+  });
+
+  it('안전 만료일 당일이면 D-Day', () => {
+    expect(previewDDayLabel(plan, parseKstDate('2026-12-03'))).toBe('D-Day');
+  });
+
+  it('글로벌 항목의 마지막 하루(안전 만료일 < 오늘 ≤ 결제 예정일)는 결제 예정일', () => {
+    expect(previewDDayLabel(plan, parseKstDate('2026-12-04'))).toBe('결제 예정일');
+  });
+});
 
 const today = parseKstDate('2026-11-13');
 

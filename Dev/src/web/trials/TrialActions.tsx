@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import buttons from '../ui/buttons.module.css';
 import { canDirectCancel, presentActions, type ActionPresentation } from './actions';
@@ -11,9 +11,16 @@ type TrialActionsProps = {
   record: TrialRecordView;
   /** 상세 화면에서만: 해지 브릿지를 거치지 않고 직접 해지한 경우의 확정 진입점 (스토리 28) */
   allowDirectCancel?: boolean;
-  /** 카드 레이아웃(주요 버튼 위·보조 버튼 아래 2열)과 상세 가로 나열을 구분한다 */
+  /** 카드(주 버튼 + 글자 링크 한 줄)와 상세(위아래로 쌓기)를 구분한다 */
   layout?: 'row' | 'card';
-  /** 카드 우측 보조 줄에 함께 놓일 버튼(예: 날짜 수정) */
+  /**
+   * 주 행동을 먹색 버튼으로 강조할지. 목록에서는 급한 기록만 강조하고
+   * 나머지는 테두리 버튼으로 둔다 (DESIGN-ticket §7: 먹색 버튼은 화면당 하나)
+   */
+  emphasize?: boolean;
+  /** 해지 브릿지로 가는 링크를 눌렀을 때. 카드가 스텁 찢기 모션을 넣는다 */
+  onBridgeClick?: (e: MouseEvent<HTMLAnchorElement>, to: string) => void;
+  /** 함께 놓일 보조 버튼(예: 날짜 수정) */
   trailing?: ReactNode;
 };
 
@@ -22,6 +29,8 @@ export function TrialActions({
   record,
   allowDirectCancel = false,
   layout = 'row',
+  emphasize = true,
+  onBridgeClick,
   trailing,
 }: TrialActionsProps) {
   const [pending, setPending] = useState<ActionPresentation | null>(null);
@@ -34,25 +43,33 @@ export function TrialActions({
   if (visible.length === 0 && !direct && !trailing) return null;
 
   const bridgePath = `/bridge/${encodeURIComponent(record.id)}`;
-  const primaryItem = layout === 'card' ? visible.find((item) => item.primary) : undefined;
-  const secondaryItems =
-    layout === 'card' ? visible.filter((item) => item !== primaryItem) : visible;
+  const primaryItem = visible.find((item) => item.primary);
+  const secondaryItems = visible.filter((item) => item !== primaryItem);
 
-  function renderAction(item: ActionPresentation, compact: boolean) {
+  function renderAction(item: ActionPresentation) {
     const className = item.primary
-      ? buttons.primary
-      : compact
-        ? buttons.utility
+      ? emphasize
+        ? buttons.primary
+        : buttons.secondary
+      : layout === 'card'
+        ? buttons.link
         : buttons.secondary;
-    return item.kind === 'bridge' || item.kind === 'refund' ? (
-      <Link
-        key={item.action}
-        to={item.kind === 'bridge' ? bridgePath : refundTemplatePath(record.id)}
-        className={className}
-      >
-        {item.label}
-      </Link>
-    ) : (
+    if (item.kind === 'bridge' || item.kind === 'refund') {
+      const to = item.kind === 'bridge' ? bridgePath : refundTemplatePath(record.id);
+      return (
+        <Link
+          key={item.action}
+          to={to}
+          className={className}
+          onClick={
+            item.kind === 'bridge' && onBridgeClick ? (e) => onBridgeClick(e, to) : undefined
+          }
+        >
+          {item.label}
+        </Link>
+      );
+    }
+    return (
       <button
         key={item.action}
         type="button"
@@ -66,22 +83,26 @@ export function TrialActions({
 
   return (
     <div className={layout === 'card' ? styles.cardActions : styles.actions}>
-      {primaryItem ? renderAction(primaryItem, false) : null}
+      {primaryItem ? renderAction(primaryItem) : null}
       {layout === 'card' ? (
-        secondaryItems.length > 0 || trailing ? (
-          <div className={styles.secondaryRow}>
-            {secondaryItems.map((item) => renderAction(item, true))}
-            {trailing}
-          </div>
-        ) : null
+        <>
+          {secondaryItems.map((item) => renderAction(item))}
+          {trailing}
+        </>
       ) : (
         <>
-          {secondaryItems.map((item) => renderAction(item, false))}
-          {trailing}
-          {direct ? (
-            <button type="button" className={styles.quiet} onClick={() => setPending(direct)}>
-              이미 직접 해지했어요
-            </button>
+          {secondaryItems.length > 0 ? (
+            <div className={styles.grid}>{secondaryItems.map((item) => renderAction(item))}</div>
+          ) : null}
+          {trailing || direct ? (
+            <div className={styles.quietRow}>
+              {trailing}
+              {direct ? (
+                <button type="button" className={buttons.link} onClick={() => setPending(direct)}>
+                  이미 직접 해지했어요
+                </button>
+              ) : null}
+            </div>
           ) : null}
         </>
       )}

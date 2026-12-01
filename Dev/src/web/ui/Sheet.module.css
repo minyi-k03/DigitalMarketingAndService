@@ -1,3 +1,4 @@
+/* DESIGN-ticket §7 다이얼로그·바텀시트: 모바일은 아래에서 올라오고, PC는 가운데 420px */
 .sheet {
   /* 브라우저 기본 대화상자 스타일을 지운다 */
   width: 100%;
@@ -6,58 +7,55 @@
   margin: auto 0 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  background: var(--color-surface);
+  border-radius: 22px 22px 0 0;
+  background: var(--color-paper);
   color: var(--color-ink);
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
   overflow-y: auto;
 }
 
 .sheet::backdrop {
-  background: rgba(0, 0, 0, 0.45);
+  background: var(--color-scrim);
 }
 
 .body {
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  padding: var(--space-sm) var(--space-md) calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+  padding: 14px 18px calc(26px + env(safe-area-inset-bottom, 0px));
 }
 
-/* 모바일 바텀시트 상단 손잡이 표시 */
+/* 바텀시트 손잡이 */
 .body::before {
   content: '';
   align-self: center;
-  width: 36px;
+  width: 40px;
   height: 4px;
-  border-radius: var(--radius-full);
-  background: var(--color-hairline);
+  margin-bottom: var(--space-xxs);
+  border-radius: 2px;
+  background: var(--color-line);
 }
 
 .title {
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 1.27;
-  letter-spacing: -0.25px;
+  line-height: 1.35;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .sheet[open] {
-    animation: sheetSlideUp 240ms var(--ease-out);
+    animation: sheetUp var(--t-sheet) var(--ease);
   }
 
   .sheet[open]::backdrop {
-    animation: sheetBackdropIn 180ms ease-out;
+    animation: scrimIn 0.28s ease;
   }
 }
 
-@media (min-width: 640px) {
+@media (min-width: 561px) {
   .sheet {
-    width: 440px;
+    width: min(420px, calc(100vw - 32px));
     margin: auto;
-    border: 1px solid var(--color-hairline);
-    border-radius: var(--radius-xl);
-    box-shadow: var(--shadow-soft);
+    border-radius: var(--radius-dialog);
   }
 
   .body {
@@ -70,15 +68,24 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .sheet[open] {
-      animation: sheetPopIn 210ms var(--ease-out);
+      animation: dialogPop var(--t-sheet) var(--ease);
     }
   }
 }
 
-@keyframes sheetSlideUp {
+@keyframes sheetUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes dialogPop {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(4%) scale(0.96);
   }
   to {
     opacity: 1;
@@ -86,18 +93,7 @@
   }
 }
 
-@keyframes sheetPopIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes sheetBackdropIn {
+@keyframes scrimIn {
   from {
     opacity: 0;
   }

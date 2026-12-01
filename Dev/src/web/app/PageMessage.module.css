@@ -4,19 +4,28 @@
   align-items: flex-start;
   gap: var(--space-md);
   width: 100%;
-  max-width: var(--container-max);
+  max-width: var(--container-wide);
   margin: 0 auto;
-  padding: var(--space-xxl) var(--space-md);
+  padding: var(--space-xxl) 24px;
 }
 
 .title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.23;
-  letter-spacing: -0.625px;
+  line-height: 1.2;
 }
 
 .detail {
-  max-width: 32em;
-  color: var(--color-ink-muted);
+  max-width: 34em;
+  color: var(--color-ink-soft);
+}
+
+@media (max-width: 560px) {
+  .wrap {
+    padding: var(--space-lg) 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
 }

@@ -1,27 +1,35 @@
+/* 환불 요청 템플릿: 시안이 없어 DESIGN-ticket §8 원칙(한 장의 종이, 강조는 복사 버튼 하나)으로 만든다 */
 .page {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-md);
+  gap: 18px;
   width: 100%;
-  max-width: 640px;
+  max-width: var(--container-narrow);
   margin: 0 auto;
-  padding: var(--space-lg) var(--space-md) var(--space-xxl);
+  padding: 4px 24px 64px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 560px) {
   .page {
-    animation: pageEnter var(--t-ui) var(--ease-out);
+    gap: 14px;
+    padding: 2px 16px 48px;
   }
 }
 
 .back {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   min-height: var(--tap-target);
-  color: var(--color-primary);
-  font-size: 15px;
+  color: var(--color-ink-soft);
+  font-weight: 500;
   text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--color-ink);
+  }
 }
 
 .skeleton {
@@ -30,39 +38,32 @@
 }
 
 .title {
-  font-size: 26px;
+  font-size: 28px;
   font-weight: 700;
-  line-height: 1.23;
-  letter-spacing: -0.625px;
+  line-height: 1.2;
+}
+
+@media (max-width: 560px) {
+  .title {
+    font-size: 24px;
+  }
 }
 
 .guide {
   display: flex;
   flex-direction: column;
   gap: var(--space-xs);
-  width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-md);
-  background: var(--color-canvas-soft);
 }
 
 .note {
-  color: var(--color-ink-secondary);
-  font-size: 14px;
-  line-height: 1.5;
+  color: var(--color-ink-soft);
+  font-size: 15px;
+  line-height: 1.6;
 }
 
-/* 안내용이라 경고색 없이 중립 흰 표면에 hairline 테두리를 둔다 (DESIGN-notion) */
 .reference {
-  width: 100%;
-  padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-ink-secondary);
+  color: var(--color-ink-soft);
   font-size: 14px;
-  line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 
@@ -70,82 +71,69 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--space-md);
-  width: 100%;
-  padding: var(--space-lg);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
+  gap: 14px;
 }
 
-/* 한국어 · English 세그먼트 탭 (와이어프레임 #4) */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px 22px;
+  border-radius: var(--radius-panel);
+  background: var(--color-paper);
+}
+
+@media (max-width: 560px) {
+  .sheet {
+    padding: 14px 16px 18px;
+  }
+}
+
+/* 한국어·English 글자 탭 */
 .langTabs {
-  display: inline-flex;
-  align-self: flex-start;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--radius-full);
-  background: var(--color-canvas-soft);
+  display: flex;
+  gap: 22px;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .langTab {
   min-height: var(--tap-target);
-  padding: 4px 18px;
+  margin-bottom: -1px;
+  padding: 8px 0 10px;
   border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-ink-secondary);
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-ink-soft);
   font: inherit;
-  font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color var(--t-hover) ease,
-    color var(--t-hover) ease,
-    transform var(--t-press) var(--ease-out);
-}
-
-.langTab:active {
-  transform: scale(0.96);
+  transition: color 0.2s ease;
 }
 
 .langTab[aria-selected='true'] {
-  background: var(--color-ink-secondary);
-  color: var(--color-on-primary);
-  font-weight: 600;
+  border-bottom-color: var(--color-ink);
+  color: var(--color-ink);
+  font-weight: 700;
 }
 
 /* 줄바꿈과 빈칸 [ ]을 그대로 보여 준다. 긴 줄은 접는다 */
 .text {
   margin: 0;
   padding: var(--space-md);
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  background: var(--color-field);
   color: var(--color-ink);
   font-family: inherit;
   font-size: 15px;
-  line-height: 1.65;
+  line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .copyState {
   min-height: 1.5em;
-  color: var(--color-ink-muted);
+  color: var(--color-ink-soft);
   font-size: 14px;
   line-height: 1.5;
-}
-
-@keyframes pageEnter {
-  from {
-    opacity: 0.01;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }

@@ -1,0 +1,312 @@
+/*
+  DESIGN-ticket §7 티켓. 왼쪽 본문 + 오른쪽 스텁, 경계 위아래를 반원으로 파낸다.
+  --stub(스텁 폭)과 --r(노치 반지름)은 크기 클래스가 정한다.
+*/
+.ticket {
+  --stub: 148px;
+  --r: 9px;
+  --notch:
+    radial-gradient(
+        circle var(--r) at calc(100% - var(--stub)) 0,
+        transparent calc(var(--r) - 0.5px),
+        #000 var(--r)
+      )
+      top / 100% 51% no-repeat,
+    radial-gradient(
+        circle var(--r) at calc(100% - var(--stub)) 100%,
+        transparent calc(var(--r) - 0.5px),
+        #000 var(--r)
+      )
+      bottom / 100% 51% no-repeat;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  border-radius: var(--radius-ticket);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-decoration: none;
+  -webkit-mask: var(--notch);
+  mask: var(--notch);
+  transition: transform var(--t-hover) var(--ease);
+}
+
+.list {
+  --stub: 148px;
+  --r: 9px;
+}
+
+.detail {
+  --stub: 150px;
+  --r: 10px;
+}
+
+.card {
+  --stub: 104px;
+  --r: 9px;
+}
+
+.intro {
+  --stub: 168px;
+  --r: 11px;
+}
+
+@media (max-width: 560px) {
+  .list {
+    --stub: 96px;
+    --r: 8px;
+  }
+
+  .detail {
+    --stub: 104px;
+    --r: 9px;
+  }
+
+  .intro {
+    --stub: 112px;
+    --r: 9px;
+  }
+}
+
+.main {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 22px 16px;
+}
+
+@media (max-width: 560px) {
+  .main {
+    gap: 12px;
+    padding: 14px 14px 14px 16px;
+  }
+}
+
+.stub {
+  display: grid;
+  place-content: center;
+  padding: 10px 8px;
+  border-left: 3px dotted var(--color-perforation);
+  background: var(--color-stub);
+  text-align: center;
+  transition: transform var(--t-hover) var(--ease);
+}
+
+.stubLabel {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+/*
+  스텁 숫자. 크기 클래스가 정한 --num을 넘지 않으면서 스텁 폭(100cqi)에 들어가게 줄인다.
+  --chars는 글자 수(Stub이 넣는다)이고, 숫자 글꼴 한 글자 폭을 약 0.5em으로 잡는다.
+*/
+.stub {
+  container-type: inline-size;
+}
+
+.numeral {
+  --num: 64px;
+  font-family: var(--font-numeral);
+  font-weight: 800;
+  font-size: min(var(--num), calc((100cqi - 12px) / (var(--chars, 3) * 0.5)));
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.card .numeral {
+  --num: 52px;
+}
+
+.detail .numeral,
+.intro .numeral {
+  --num: 72px;
+}
+
+.unit {
+  margin-left: 1px;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.intro .unit {
+  font-size: 24px;
+}
+
+.caption {
+  margin-top: 4px;
+  color: var(--color-ink-soft);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+@media (max-width: 560px) {
+  .numeral,
+  .card .numeral {
+    --num: 46px;
+  }
+
+  .detail .numeral,
+  .intro .numeral {
+    --num: 50px;
+  }
+
+  .stubLabel {
+    font-size: 15px;
+  }
+
+  .caption {
+    font-size: 12px;
+  }
+}
+
+/* 급한 기록: 스텁을 마커로 칠한다 */
+.hot .stub {
+  background: var(--color-marker);
+}
+
+.hot .caption {
+  color: var(--color-ink);
+}
+
+/* 결제 예정일·결제 확인 필요 */
+.alarm .stubLabel {
+  color: var(--color-alarm-text);
+  font-size: 22px;
+}
+
+@media (max-width: 560px) {
+  .alarm .stubLabel {
+    font-size: 17px;
+  }
+}
+
+/* 끝난 기록 */
+.quiet .stub {
+  background: transparent;
+}
+
+.quiet .stubLabel {
+  color: var(--color-ink-soft);
+}
+
+/* 게시 중단: 면을 비우고 점선 외곽만 남긴다 (D-13) */
+.stopped {
+  background: transparent;
+  outline: 1.5px dashed var(--color-line);
+  outline-offset: -1.5px;
+  color: var(--color-ink-soft);
+}
+
+.stopped .stub {
+  background: transparent;
+}
+
+.stopped .stubLabel {
+  color: var(--color-ink-soft);
+  font-size: 16px;
+}
+
+/*
+  키보드 포커스: 티켓은 노치 마스크가 테두리 밖을 잘라 바깥 포커스 링이 보이지 않는다.
+  링크인 티켓(카탈로그 카드)과 소개 티켓의 로그인 스텁은 링을 안쪽에 그린다.
+  게시 중단 티켓의 점선 outline도 포커스 때는 먹색 링으로 바꾼다.
+*/
+.ticket:focus-visible,
+.stopped:focus-visible,
+.stub:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -3px;
+}
+
+/* 링크인 티켓만 마우스 환경에서 살짝 들린다 */
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translateY(-3px);
+  }
+
+  .lift:hover .stub {
+    transform: translateX(3px);
+  }
+}
+
+/* 해지를 시작하는 순간 스텁이 찢겨 떨어진다 */
+.torn .stub {
+  animation: tear 0.7s var(--ease) forwards;
+}
+
+@keyframes tear {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  25% {
+    transform: translate(6px, -4px) rotate(3deg);
+  }
+  100% {
+    transform: translate(34px, 130px) rotate(16deg);
+    opacity: 0;
+  }
+}
+
+/* 날짜 3종: 시작 / 안전 만료 / 결제 예정 */
+.dates {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 4px 36px;
+  margin: 0;
+}
+
+.dates dt {
+  color: var(--color-ink-soft);
+  font-size: 13px;
+}
+
+.dates dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 안전 만료일: 형광펜으로 그은 것처럼 아래쪽만 칠한다 */
+.safe dd {
+  width: fit-content;
+  box-shadow: inset 0 -9px 0 var(--color-marker);
+}
+
+.bill dd {
+  color: var(--color-alarm-text);
+}
+
+@media (max-width: 560px) {
+  .dates {
+    gap: 2px 14px;
+  }
+
+  .dates dd {
+    font-size: 14.5px;
+  }
+}
+
+/* 상태·분야 태그 */
+.tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 1px 9px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-tag);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.tagAlarm {
+  border-color: var(--color-alarm);
+  color: var(--color-alarm-text);
+}

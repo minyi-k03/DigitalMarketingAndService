@@ -1,8 +1,13 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ApiRequestError } from '../api/client';
+import { trialStub } from '../trials/stub';
 import buttons from '../ui/buttons.module.css';
+import { shortDate } from '../ui/date-label';
 import { ErrorNotice } from '../ui/ErrorNotice';
+import { Stub } from '../ui/Stub';
+import { ticketToneClass } from '../ui/ticket-tone';
+import ticket from '../ui/ticket.module.css';
 import { useCatalogItem, type CatalogItemPublicView, type TrialRecordView } from './api';
 import { canStartTracking, categoryLabel, escapePatternText, retentionText } from './labels';
 import { DifficultyBadge, Logo, won } from './parts';
@@ -66,96 +71,26 @@ function DetailBody({ item }: { item: CatalogItemPublicView }) {
   return (
     <div className={styles.page}>
       <BackLink />
+      {stopped ? (
+        <p className={styles.callout} role="status">
+          게시가 중단된 서비스예요. 정보는 볼 수 있지만 새로 추적할 수 없어요.
+        </p>
+      ) : null}
+      <OutcomeBanner outcome={outcome} />
+
+      {/* 모바일에서는 이름 → 등록 패널 → 정보 순서로 읽힌다. PC에서는 등록 패널이 오른쪽에 붙는다 */}
       <div className={styles.layout}>
-        <div className={styles.main}>
-          {stopped ? (
-            <div className={styles.banner} role="status">
-              <p className={styles.bannerTitle}>게시가 중단된 서비스예요</p>
-              <p>정보는 볼 수 있지만 새로 추적할 수 없어요.</p>
-            </div>
-          ) : null}
-          <OutcomeBanner outcome={outcome} />
-
-          <header className={styles.head}>
-            <Logo item={item} size="lg" />
-            <div className={styles.headText}>
-              <h1 className={styles.title}>{item.name}</h1>
-              <p className={styles.sub}>
-                {categoryLabel(item.serviceCategory)} · 월 {won(item.monthlyPrice)} · 기본 무료체험{' '}
-                {item.defaultTrialDays}일
-              </p>
-              <p className={styles.sub}>{item.lastVerifiedAt} 확인</p>
-            </div>
-          </header>
-
-          <section className={styles.box} aria-labelledby="sec-difficulty">
-            <h2 id="sec-difficulty" className={styles.boxTitle}>
-              해지 난이도
-            </h2>
-            <div>
-              <DifficultyBadge level={item.darkPatternLevel} />
-            </div>
-            <p>{escapePatternText(item)}</p>
-          </section>
-
-          <section className={styles.box} aria-labelledby="sec-retention">
-            <h2 id="sec-retention" className={styles.boxTitle}>
-              해지하면 어떻게 되나요
-            </h2>
-            <p className={styles.strong}>{retention.headline}</p>
-            <p className={styles.muted}>{retention.advice}</p>
-          </section>
-
-          <section className={styles.box} aria-labelledby="sec-guide">
-            <h2 id="sec-guide" className={styles.boxTitle}>
-              해지 가이드 ({item.escapeGuideSteps.length}단계)
-            </h2>
-            <ol className={styles.steps}>
-              {item.escapeGuideSteps.map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <p className={styles.muted}>해지 링크는 추적을 시작한 뒤 해지 화면에서 열려요.</p>
-          </section>
-
-          {item.backupChecklist && item.backupChecklist.length > 0 ? (
-            <section className={styles.box} aria-labelledby="sec-backup">
-              <h2 id="sec-backup" className={styles.boxTitle}>
-                해지 전에 백업하세요
-              </h2>
-              <ul className={styles.checks}>
-                {item.backupChecklist.map((entry) => (
-                  <li key={entry}>{entry}</li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
-          {item.eduBenefit ? (
-            <section className={styles.box} aria-labelledby="sec-edu">
-              <h2 id="sec-edu" className={styles.boxTitle}>
-                학생 혜택
-              </h2>
-              <p>{item.eduBenefit.description}</p>
-              <a href={item.eduBenefit.url} target="_blank" rel="noopener noreferrer">
-                혜택 자세히 보기
-              </a>
-            </section>
-          ) : null}
-
-          {item.isGlobalTimeZoneBufferRequired ? (
-            <p className={styles.info}>해외 결제 서비스라 결제 예정일보다 하루 일찍 알려드려요.</p>
-          ) : null}
-
-          <p className={styles.muted}>
-            고객센터 {item.supportContact.email ? <span>{item.supportContact.email}</span> : null}
-            {item.supportContact.url ? (
-              <a href={item.supportContact.url} target="_blank" rel="noopener noreferrer">
-                {item.supportContact.email ? ' · 고객센터 페이지' : '고객센터 페이지'}
-              </a>
-            ) : null}
-          </p>
-        </div>
+        <header className={styles.head}>
+          <Logo item={item} size="lg" />
+          <div className={styles.headText}>
+            <h1 className={styles.title}>{item.name}</h1>
+            <p className={styles.meta}>
+              <span>{categoryLabel(item.serviceCategory)}</span>
+              <b>월 {won(item.monthlyPrice)}</b>
+              <span>기본 무료체험 {item.defaultTrialDays}일</span>
+            </p>
+          </div>
+        </header>
 
         <aside className={styles.aside} aria-label="체험 추적">
           <TrackingPanel
@@ -170,6 +105,89 @@ function DetailBody({ item }: { item: CatalogItemPublicView }) {
             }}
           />
         </aside>
+
+        <div className={styles.sheet}>
+          <section className={styles.section} aria-labelledby="sec-difficulty">
+            <h2 id="sec-difficulty" className={styles.sectionTitle}>
+              해지 난이도
+            </h2>
+            <DifficultyBadge level={item.darkPatternLevel} />
+            <p>{escapePatternText(item)}</p>
+          </section>
+
+          <section className={styles.section} aria-labelledby="sec-retention">
+            <h2 id="sec-retention" className={styles.sectionTitle}>
+              해지하면 어떻게 되나요
+            </h2>
+            <p className={styles.strong}>{retention.headline}</p>
+            <p className={styles.muted}>{retention.advice}</p>
+          </section>
+
+          <section className={styles.section} aria-labelledby="sec-guide">
+            <div className={styles.sectionHead}>
+              <h2 id="sec-guide" className={styles.sectionTitle}>
+                해지 방법
+              </h2>
+              <span className={styles.verified}>{shortDate(item.lastVerifiedAt)} 확인</span>
+            </div>
+            <ol className={styles.steps}>
+              {item.escapeGuideSteps.map((step, index) => (
+                <li key={`${index}-${step}`}>
+                  <span className={styles.stepNo} aria-hidden="true">
+                    {index + 1}
+                  </span>
+                  <p>{step}</p>
+                </li>
+              ))}
+            </ol>
+            <p className={styles.muted}>해지 링크는 추적을 시작한 뒤 해지 화면에서 열려요.</p>
+          </section>
+
+          {item.backupChecklist && item.backupChecklist.length > 0 ? (
+            <section className={styles.section} aria-labelledby="sec-backup">
+              <h2 id="sec-backup" className={styles.sectionTitle}>
+                해지 전에 백업하세요
+              </h2>
+              <ul className={styles.checks}>
+                {item.backupChecklist.map((entry) => (
+                  <li key={entry}>{entry}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {item.eduBenefit ? (
+            <section className={styles.section} aria-labelledby="sec-edu">
+              <h2 id="sec-edu" className={styles.sectionTitle}>
+                학생 혜택
+              </h2>
+              <p>{item.eduBenefit.description}</p>
+              <a href={item.eduBenefit.url} target="_blank" rel="noopener noreferrer">
+                혜택 자세히 보기
+              </a>
+            </section>
+          ) : null}
+
+          {item.isGlobalTimeZoneBufferRequired ? (
+            <section className={styles.section}>
+              <p className={styles.muted}>
+                해외 결제 서비스라 결제 예정일보다 하루 일찍 알려드려요.
+              </p>
+            </section>
+          ) : null}
+
+          <section className={styles.section}>
+            <p className={styles.muted}>
+              고객센터 {item.supportContact.email ? <span>{item.supportContact.email}</span> : null}
+              {item.supportContact.email && item.supportContact.url ? ', ' : null}
+              {item.supportContact.url ? (
+                <a href={item.supportContact.url} target="_blank" rel="noopener noreferrer">
+                  고객센터 페이지
+                </a>
+              ) : null}
+            </p>
+          </section>
+        </div>
       </div>
     </div>
   );
@@ -179,37 +197,53 @@ function OutcomeBanner({ outcome }: { outcome: Outcome }) {
   if (!outcome) return null;
   if (outcome.kind === 'duplicate') {
     return (
-      <div className={styles.banner} role="status">
-        <p className={styles.bannerTitle}>이미 추적 중인 서비스예요</p>
-        <p>같은 서비스는 한 번만 추적할 수 있어요.</p>
-        <div className={styles.bannerActions}>
-          <Link to="/trials" className={buttons.utility}>
+      <div className={styles.notice} role="status">
+        <p className={styles.noticeTitle}>이미 추적 중인 서비스예요</p>
+        <p className={styles.muted}>같은 서비스는 한 번만 추적할 수 있어요.</p>
+        <div className={styles.noticeActions}>
+          <Link to="/trials" className={buttons.secondary}>
             내 체험에서 보기
           </Link>
         </div>
       </div>
     );
   }
+  // 추적을 시작하면 노란 티켓이 한 장 발권된다 (DESIGN-ticket §9).
+  // 글로벌 항목의 마지막 하루처럼 결제가 걸린 날이면 마커 대신 경보로 표시한다 (§2)
   const { record } = outcome;
+  const stub = trialStub(record);
+  const tone = stub.tone === 'alarm' ? 'alarm' : 'hot';
   return (
-    <div className={styles.bannerOk} role="status">
-      <p className={styles.bannerTitle}>추적을 시작했어요</p>
-      <dl className={styles.dates}>
-        <dt>시작일</dt>
-        <dd>{record.startDate}</dd>
-        <dt>결제 예정일</dt>
-        <dd>{record.billingDate}</dd>
-        <dt>안전 만료일</dt>
-        <dd>{record.safeEndDate}</dd>
-      </dl>
-      <p>안전 만료일까지 해지하면 결제를 피할 수 있어요.</p>
-      <div className={styles.bannerActions}>
-        <Link to="/trials" className={buttons.primary}>
-          내 체험 보기
-        </Link>
-        <Link to="/" className={buttons.secondary}>
-          계속 둘러보기
-        </Link>
+    <div role="status">
+      <div
+        className={`${ticket.ticket} ${ticket.list} ${ticketToneClass(tone)} ${styles.issuedTicket}`}
+      >
+        <div className={ticket.main}>
+          <p className={styles.noticeTitle}>추적을 시작했어요</p>
+          <dl className={ticket.dates}>
+            <div>
+              <dt>시작</dt>
+              <dd>{shortDate(record.startDate)}</dd>
+            </div>
+            <div className={ticket.safe}>
+              <dt>안전 만료</dt>
+              <dd>{shortDate(record.safeEndDate)}</dd>
+            </div>
+            <div className={ticket.bill}>
+              <dt>결제 예정</dt>
+              <dd>{shortDate(record.billingDate)}</dd>
+            </div>
+          </dl>
+          <div className={styles.noticeActions}>
+            <Link to="/trials" className={buttons.primary}>
+              내 체험 보기
+            </Link>
+            <Link to="/" className={buttons.link}>
+              계속 둘러보기
+            </Link>
+          </div>
+        </div>
+        <Stub label={stub.label} numeral={stub.numeral} caption={stub.caption} />
       </div>
     </div>
   );

@@ -1,39 +1,43 @@
-/* docs/DESIGN-notion.md의 토큰. 값을 바꾸려면 그 문서를 먼저 고친다. */
+/* docs/DESIGN-ticket.md의 토큰. 값을 바꾸려면 그 문서를 먼저 고친다. */
 :root {
-  /* 구조 색: 파란색은 행동(CTA·링크·포커스)에만, 인디고는 홈 히어로 한 곳에만 쓴다 */
-  --color-primary: #0075de;
-  --color-primary-active: #005bab;
-  --color-secondary: #213183;
-  --color-on-primary: #ffffff;
+  /* 면: 콘크리트 바탕 위에 종이. 그림자 없이 밝기 차이로 구분한다 */
+  --color-concrete: #edeff3;
+  --color-paper: #fdfdfe;
+  --color-field: #ffffff;
+  --color-stub: #e3e6ec;
+  --color-track: #dfe2e7;
+  --color-bar-empty: #d3d7dd;
 
-  --color-canvas: #ffffff;
-  --color-canvas-soft: #f6f5f4;
-  --color-surface: #ffffff;
-  --color-hairline: #e6e6e6;
-  --color-field-border: #dddddd;
+  /* 글자 */
+  --color-ink: #1d2129;
+  --color-ink-soft: #596070;
+  /* 글자가 아닌 보조 표시(›, 아이콘)에만. 읽어야 하는 글자는 ink-soft */
+  --color-ink-faint: #8a909a;
+  --color-placeholder: #7b818b;
+  --color-on-ink: #ffffff;
 
-  /* 문서는 #000을 95% 알파로 렌더링한다고 적는다 */
-  --color-ink: rgba(0, 0, 0, 0.95);
-  --color-ink-secondary: #31302e;
-  --color-ink-muted: #615d59;
-  /* 대비가 낮아(흰 바탕 약 2.7:1) 자리표시자 같은 보조 요소에만 쓴다. 읽어야 하는 글자는 ink-muted를 쓴다 */
-  --color-ink-faint: #a39e98;
+  /* 선 */
+  --color-line: #cfd4dc;
+  --color-perforation: #b9bfc9;
 
-  /* 스티커 팔레트: 장식·카테고리 점에만 쓰고 CTA·구조에는 쓰지 않는다 */
-  --color-accent-sky: #62aef0;
-  --color-accent-purple: #d6b6f6;
-  --color-accent-pink: #ff64c8;
-  --color-accent-orange: #dd5b00;
-  --color-accent-orange-deep: #793400;
-  --color-accent-teal: #2a9d99;
-  --color-accent-green: #1aae39;
+  /* 의미 색: 마커는 '안전·지금 할 일', 경보는 '결제'에만 쓴다 */
+  --color-marker: #ffe55a;
+  --color-alarm: #f2431e;
+  /* 경보색 글자. #f2431e는 종이 바탕 대비가 약 3.7:1이라 글자에는 이 값을 쓴다 */
+  --color-alarm-text: #c93212;
 
-  --radius-xs: 4px;
-  --radius-sm: 5px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-full: 9999px;
+  --color-scrim: rgba(21, 23, 28, 0.42);
+
+  /* 모서리: 담긴 것이 클수록 크게. 알약형은 쓰지 않는다 */
+  --radius-bar: 3px;
+  --radius-tag: 8px;
+  --radius-step: 9px;
+  --radius-button: 10px;
+  --radius-field: 12px;
+  --radius-callout: 12px;
+  --radius-ticket: 16px;
+  --radius-panel: 18px;
+  --radius-dialog: 20px;
 
   --space-xxs: 4px;
   --space-xs: 8px;
@@ -43,16 +47,36 @@
   --space-xl: 28px;
   --space-xxl: 32px;
 
-  /* NotionInter는 독점 폰트라 Inter로 대체하고, Inter에 없는 한글은 시스템 한글 글꼴로 받는다 */
   --font-sans:
-    Inter, -apple-system, system-ui, 'Segoe UI', 'Apple SD Gothic Neo', 'Malgun Gothic', Helvetica,
-    Arial, sans-serif;
+    'IBM Plex Sans KR', -apple-system, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  /* 숫자 전용(D-숫자, 합계, 이니셜, 단계 번호) */
+  --font-numeral: 'Barlow Condensed', 'Arial Narrow', var(--font-sans);
 
-  /* Level 1 — 아주 옅은 그림자를 여러 겹 쌓는다 */
-  --shadow-soft:
-    0 0.175px 1.041px rgba(0, 0, 0, 0.01), 0 0.8px 2.925px rgba(0, 0, 0, 0.02),
-    0 2.025px 7.847px rgba(0, 0, 0, 0.027), 0 4px 18px rgba(0, 0, 0, 0.04);
-
-  --container-max: 1080px;
+  --container-wide: 1040px;
+  --container-narrow: 640px;
   --tap-target: 44px;
+
+  /* ---------- 이전 기준(DESIGN-notion) 이름 ----------
+     관리 콘솔(admin.module.css)이 아직 이 이름을 쓴다. 새 값으로 이어 두었고,
+     관리 콘솔을 옮기면 지운다. 새 코드에서는 쓰지 않는다. */
+  --color-primary: var(--color-ink);
+  --color-primary-active: #000000;
+  --color-on-primary: var(--color-on-ink);
+  --color-canvas: var(--color-paper);
+  --color-canvas-soft: var(--color-concrete);
+  --color-surface: var(--color-paper);
+  --color-hairline: var(--color-line);
+  --color-field-border: var(--color-line);
+  --color-ink-secondary: var(--color-ink-soft);
+  --color-ink-muted: var(--color-ink-soft);
+  --color-accent-green: var(--color-ink);
+  --color-accent-sky: var(--color-ink-faint);
+  --color-accent-orange: var(--color-alarm);
+  --radius-xs: var(--radius-bar);
+  --radius-md: var(--radius-button);
+  --radius-lg: var(--radius-field);
+  --radius-xl: var(--radius-panel);
+  --radius-full: var(--radius-tag);
+  --shadow-soft: none;
+  --container-max: var(--container-wide);
 }
