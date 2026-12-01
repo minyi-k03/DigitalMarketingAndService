@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구독컷 시안 A 카탈로그 상세</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --concrete: #e8eaed; --ink: #15171c; --ink-soft: #4a4f58; --line: #c6cad1;
+    --paper: #fbfbfa; --marker: #ffe23b; --alarm: #f2431e; --safe: #12805c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--concrete); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 15px; line-height: 1.5; }
+  .bar { display: flex; align-items: center; gap: 28px; max-width: 1040px; margin: 0 auto; padding: 18px 24px; }
+  .mark { font-weight: 700; font-size: 20px; margin-right: auto; }
+  .bar a { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+  .bar a.on { color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+  main { max-width: 1040px; margin: 0 auto; padding: 4px 24px 72px; }
+  .back { display: inline-block; color: var(--ink-soft); text-decoration: none; font-weight: 500; margin-bottom: 16px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; }
+  .head { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
+  .mono { flex: none; width: 64px; height: 64px; border: 1.5px solid var(--ink); border-radius: 4px; display: grid; place-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 34px; background: #fff; }
+  h1 { font-size: 30px; font-weight: 700; line-height: 1.2; }
+  .facts { color: var(--ink-soft); margin-top: 4px; }
+  .facts b { color: var(--ink); font-weight: 600; }
+  .checked { font-size: 13px; color: var(--ink-soft); }
+
+  /* 정보는 한 장의 종이에 구분선으로 나눈다 */
+  .sheet { background: var(--paper); border-radius: 6px; padding: 6px 24px; }
+  .sec { padding: 18px 0; border-top: 1px solid var(--line); }
+  .sec:first-child { border-top: 0; }
+  .sec h2 { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px; }
+  .diff { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 600; }
+  .diff .bars { display: inline-flex; gap: 3px; }
+  .diff .bars i { width: 18px; height: 8px; background: #d3d7dd; border-radius: 1px; }
+  .diff .bars i.f { background: var(--ink); }
+  .sec .big { font-size: 17px; font-weight: 600; }
+  .sec .sub { color: var(--ink-soft); margin-top: 2px; }
+  .steps { list-style: none; padding: 0; display: grid; gap: 0; margin-top: 10px; }
+  .steps li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding-bottom: 14px; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 2px; border-left: 2px dashed var(--line); }
+  .steps li:last-child::before { display: none; }
+  .steps .n { width: 28px; height: 28px; border: 1.5px solid var(--ink); border-radius: 3px; display: grid; place-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 17px; background: #fff; }
+  .steps p { padding-top: 2px; }
+  .note { color: var(--ink-soft); font-size: 14px; margin-top: 12px; }
+  .support { margin-top: 16px; color: var(--ink-soft); }
+  .support a { color: var(--ink); text-underline-offset: 3px; }
+
+  /* 간편 등록 패널 */
+  .panel { position: sticky; top: 16px; background: var(--paper); border-radius: 6px; padding: 22px; display: grid; gap: 14px; }
+  .panel h2 { font-size: 19px; font-weight: 700; }
+  .panel label { font-size: 14px; font-weight: 600; display: grid; gap: 6px; }
+  .panel input[type=date] { height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 3px; background: #fff; font: 500 16px 'IBM Plex Sans KR', sans-serif; color: var(--ink); }
+  .preview { --stub: 96px; --r: 8px; display: grid; grid-template-columns: 1fr var(--stub); background: #fff; border-radius: 6px;
+    -webkit-mask: radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, transparent calc(var(--r) - .5px), #000 var(--r)) top / 100% 51% no-repeat, radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, transparent calc(var(--r) - .5px), #000 var(--r)) bottom / 100% 51% no-repeat;
+            mask: radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, transparent calc(var(--r) - .5px), #000 var(--r)) top / 100% 51% no-repeat, radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, transparent calc(var(--r) - .5px), #000 var(--r)) bottom / 100% 51% no-repeat; }
+  .preview dl { padding: 12px 14px; display: grid; gap: 8px; align-content: center; }
+  .preview dt { font-size: 12.5px; color: var(--ink-soft); }
+  .preview dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .preview .safe dd { box-shadow: inset 0 -9px 0 var(--marker); width: fit-content; }
+  .preview .bill dd { color: var(--alarm); }
+  .stub { border-left: 2px dashed var(--line); background: #f0f1f3; display: grid; place-content: center; text-align: center; padding: 6px; }
+  .stub .d { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: .95; }
+  .stub .cap { font-size: 12px; color: var(--ink-soft); margin-top: 3px; }
+  .btn { width: 100%; background: var(--ink); color: #fff; border: 0; border-radius: 2px; padding: 14px 18px; font: 600 16px 'IBM Plex Sans KR', sans-serif; }
+  .btn[disabled] { background: #6b7280; }
+  .ghost { width: 100%; background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 2px; padding: 12px 18px; font: 600 15px 'IBM Plex Sans KR', sans-serif; }
+  .err { color: var(--alarm); font-size: 14px; min-height: 0; }
+  .loginhint { color: var(--ink-soft); font-size: 14px; }
+
+  /* 발권된 티켓: 추적을 시작하면 버튼 아래로 나온다 */
+  .issue { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease); }
+  .issue.open { grid-template-rows: 1fr; }
+  .issue > div { overflow: hidden; }
+  .issued { --stub: 96px; --r: 8px; display: grid; grid-template-columns: 1fr var(--stub); background: var(--marker); border-radius: 6px; transform: translateY(-14px); opacity: 0; transition: transform .55s var(--ease) .1s, opacity .4s ease .1s;
+    -webkit-mask: radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, transparent calc(var(--r) - .5px), #000 var(--r)) top / 100% 51% no-repeat, radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, transparent calc(var(--r) - .5px), #000 var(--r)) bottom / 100% 51% no-repeat;
+            mask: radial-gradient(circle var(--r) at calc(100% - var(--stub)) 0, transparent calc(var(--r) - .5px), #000 var(--r)) top / 100% 51% no-repeat, radial-gradient(circle var(--r) at calc(100% - var(--stub)) 100%, transparent calc(var(--r) - .5px), #000 var(--r)) bottom / 100% 51% no-repeat; }
+  .issue.open .issued { transform: none; opacity: 1; }
+  .issued .t { padding: 12px 14px; display: grid; gap: 2px; align-content: center; }
+  .issued .t b { font-size: 16px; }
+  .issued .t a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; font-size: 14px; }
+  .issued .stub { background: transparent; }
+  .issued .stub .cap { color: var(--ink); }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+    .panel { position: static; order: -1; }
+  }
+  @media (max-width: 560px) {
+    .bar { padding: 14px 16px; gap: 18px; }
+    main { padding: 2px 16px 56px; }
+    h1 { font-size: 24px; }
+    .mono { width: 54px; height: 54px; font-size: 28px; }
+    .sheet { padding: 4px 16px; }
+    .panel { padding: 18px 16px; }
+  }
+</style>
+<link rel="stylesheet" href="a-soft.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="mark">구독컷</span>
+    <a href="#" class="on">무료체험</a>
+    <a href="#">내 체험</a>
+    <a href="#">로그아웃</a>
+  </header>
+  <main>
+    <a class="back" href="#">← 목록으로</a>
+    <div class="layout">
+      <div>
+        <header class="head">
+          <div class="mono">쿠</div>
+          <div>
+            <h1>쿠팡 와우</h1>
+            <p class="facts">배달, <b>월 7,890원</b>, 기본 무료체험 <b>30일</b></p>
+            <p class="checked">11/27 확인</p>
+          </div>
+        </header>
+
+        <div class="sheet">
+          <section class="sec">
+            <h2>해지 난이도</h2>
+            <div class="diff"><span class="bars"><i class="f"></i><i class="f"></i><i></i></span>중간이에요</div>
+            <p class="sub">해지 중간에 혜택 안내 화면이 한 번 나와요.</p>
+          </section>
+          <section class="sec">
+            <h2>해지하면 어떻게 되나요</h2>
+            <p class="big">결제 기간 끝까지 계속 쓸 수 있어요</p>
+            <p class="sub">일찍 해지해도 손해가 없어요.</p>
+          </section>
+          <section class="sec">
+            <h2>해지 가이드</h2>
+            <ol class="steps">
+              <li><span class="n">1</span><p>마이쿠팡에서 와우 멤버십 관리로 들어가세요.</p></li>
+              <li><span class="n">2</span><p>멤버십 해지하기를 누르세요.</p></li>
+              <li><span class="n">3</span><p>혜택 안내 화면에서 해지를 한 번 더 눌러 마치세요.</p></li>
+            </ol>
+            <p class="note">해지 링크는 추적을 시작한 뒤 해지 화면에서 열려요.</p>
+          </section>
+        </div>
+        <p class="support">고객센터 <a href="#">고객센터 페이지</a></p>
+      </div>
+
+      <aside class="panel" aria-label="1초 간편 등록">
+        <h2>1초 간편 등록</h2>
+        <label>시작일 선택
+          <input id="start" type="date" value="2026-12-01" max="2026-12-01">
+        </label>
+        <p class="err" id="err" role="alert"></p>
+        <div class="preview" id="preview">
+          <dl>
+            <div class="safe"><dt>안전 만료</dt><dd id="safeD">12/30 수</dd></div>
+            <div class="bill"><dt>결제 예정</dt><dd id="billD">12/31 목</dd></div>
+          </dl>
+          <div class="stub"><div class="d">D-<span id="dnum">29</span></div><div class="cap" id="dcap">안전 만료까지</div></div>
+        </div>
+        <button class="btn" id="go">오늘부터 추적 시작</button>
+        <button class="ghost">이미 가입했어요</button>
+        <div class="issue" id="issue" aria-live="polite"><div>
+          <div class="issued">
+            <div class="t"><b>쿠팡 와우</b><span id="issuedDates"></span><a href="#">내 체험에서 보기</a></div>
+            <div class="stub"><div class="d">D-<span id="inum">29</span></div><div class="cap">안전 만료까지</div></div>
+          </div>
+        </div></div>
+      </aside>
+    </div>
+  </main>
+<script src="a-motion.js"></script>
+<script>
+  const TODAY = '2026-12-01', TRIAL = 30;
+  const start = document.getElementById('start');
+  const els = { safe: safeD, bill: billD, num: dnum, cap: dcap, err };
+  let shown = 29;
+  function calc() {
+    const v = start.value;
+    if (!v) return;
+    if (v > TODAY) { els.err.textContent = '시작일은 오늘 이후로 정할 수 없어요.'; return; }
+    els.err.textContent = '';
+    const bill = AM.addDays(v, TRIAL);
+    const safe = AM.addDays(bill, -1);
+    const d = AM.diffDays(TODAY, safe);
+    els.safe.textContent = AM.label(safe);
+    els.bill.textContent = AM.label(bill);
+    if (d >= 0) {
+      document.querySelector('#preview .stub .d').firstChild.textContent = 'D-';
+      AM.roll(els.num, d, { from: shown, dur: 500 }); shown = d;
+      els.cap.textContent = '안전 만료까지';
+    } else {
+      document.querySelector('#preview .stub .d').firstChild.textContent = 'D+';
+      AM.roll(els.num, -d, { from: shown, dur: 500 }); shown = -d;
+      els.cap.textContent = '안전 만료일이 지났어요';
+    }
+  }
+  start.addEventListener('change', calc);
+  start.addEventListener('input', calc);
+
+  // 추적 시작: 버튼 아래에서 티켓이 발권된다
+  document.getElementById('go').addEventListener('click', (e) => {
+    if (els.err.textContent) return;
+    const b = e.currentTarget;
+    b.disabled = true; b.textContent = '추적을 시작했어요';
+    issuedDates.textContent = '안전 만료 ' + els.safe.textContent;
+    inum.textContent = shown;
+    document.getElementById('issue').classList.add('open');
+  });
+</script>
+</body>
+</html>

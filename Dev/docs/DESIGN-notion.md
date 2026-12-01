@@ -1,5 +1,8 @@
 ---
 version: alpha
+status: superseded
+supersededBy: docs/DESIGN-ticket.md
+supersededAt: 2026-12-01
 name: Notion Analysis
 description: An analysis of Notion's design language — a warm, paper-calm productivity system built on an off-white canvas, near-black Inter type, and a single confident blue, punctuated by a playful multi-color sticker palette that does all the personality work while the chrome stays quiet.
 
@@ -247,6 +250,8 @@ components:
     typography: "{typography.body-sm}"
 
 ---
+
+> **대체됨 (2026-12-01)**: 화면 디자인 기준은 [`DESIGN-ticket.md`](DESIGN-ticket.md)(A안, 티켓 스텁)로 바뀌었다. 이 문서는 새 작업의 기준이 아니다. 다만 `src/web/`은 포팅이 끝날 때까지 이 문서 기준으로 만들어져 있으므로, 아직 포팅하지 않은 화면의 기존 코드를 이해할 때만 참고한다.
 
 
 ## Overview

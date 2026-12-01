@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구독컷 시안 A 절취선</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --concrete: #e8eaed;
+    --ink: #15171c;
+    --ink-soft: #4a4f58;
+    --line: #c6cad1;
+    --paper: #fbfbfa;
+    --marker: #ffe23b;
+    --alarm: #f2431e;
+    --safe: #12805c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--concrete);
+    color: var(--ink);
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .bar {
+    display: flex; align-items: center; gap: 28px;
+    max-width: 1040px; margin: 0 auto; padding: 18px 24px;
+  }
+  .mark { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; margin-right: auto; }
+  .bar a { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+  .bar a.on { color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 24px 64px; }
+  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+  .sum { display: flex; gap: 40px; margin: 14px 0 28px; align-items: baseline; flex-wrap: wrap; }
+  .sum b { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: 0; margin-right: 6px; }
+  .sum span { color: var(--ink-soft); }
+  .list { display: grid; gap: 14px; }
+
+  .ticket {
+    display: grid; grid-template-columns: 1fr 148px;
+    background: var(--paper);
+    border-radius: 6px;
+    /* 절취 노치: 스텁 경계의 위·아래를 원형으로 파낸다 */
+    --notch: radial-gradient(circle 9px at calc(100% - 148px) 0, transparent 8.5px, #000 9px) top / 100% 51% no-repeat,
+             radial-gradient(circle 9px at calc(100% - 148px) 100%, transparent 8.5px, #000 9px) bottom / 100% 51% no-repeat;
+    -webkit-mask: var(--notch); mask: var(--notch);
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  .ticket .main { padding: 18px 22px 16px; display: grid; gap: 14px; }
+  .name { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .name small { font-size: 14px; font-weight: 400; color: var(--ink-soft); }
+  .dates { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 36px; }
+  .dates dt { font-size: 13px; color: var(--ink-soft); }
+  .dates dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .dates .safe dd { box-shadow: inset 0 -9px 0 var(--marker); width: fit-content; }
+  .dates .bill dd { color: var(--alarm); }
+  .acts { display: flex; gap: 18px; align-items: center; }
+  .btn { background: var(--ink); color: #fff; border: 0; border-radius: 2px; padding: 10px 18px; font: 600 15px 'IBM Plex Sans KR', sans-serif; }
+  .lnk { background: none; border: 0; padding: 0; font: 500 15px 'IBM Plex Sans KR', sans-serif; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+  .stub {
+    border-left: 2px dashed var(--line);
+    display: grid; place-content: center; text-align: center; padding: 10px;
+    background: #f0f1f3;
+  }
+  .stub .d { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 64px; line-height: 0.95; letter-spacing: 0.01em; }
+  .stub .cap { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+  .ticket.hot .stub { background: var(--marker); }
+  .ticket.hot .stub .cap { color: var(--ink); }
+
+  @media (max-width: 560px) {
+    .bar { padding: 14px 16px; gap: 18px; }
+    main { padding: 4px 16px 48px; }
+    h1 { font-size: 24px; }
+    .sum { gap: 24px; margin-bottom: 20px; }
+    .sum b { font-size: 34px; }
+    .ticket { grid-template-columns: 1fr 96px;
+      --notch: radial-gradient(circle 8px at calc(100% - 96px) 0, transparent 7.5px, #000 8px) top / 100% 51% no-repeat,
+               radial-gradient(circle 8px at calc(100% - 96px) 100%, transparent 7.5px, #000 8px) bottom / 100% 51% no-repeat; }
+    .ticket .main { padding: 14px 14px 14px 16px; gap: 12px; }
+    .name { flex-direction: column; gap: 0; }
+    .dates { grid-template-columns: repeat(3, auto); gap: 2px 14px; }
+    .dates dd { font-size: 15px; }
+    .stub .d { font-size: 46px; }
+    .stub .cap { font-size: 12px; }
+    .acts { flex-wrap: wrap; gap: 8px 14px; }
+    .btn { padding: 9px 14px; }
+  }
+</style>
+<link rel="stylesheet" href="a-soft.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="mark">구독컷</span>
+    <a href="#">무료체험</a>
+    <a href="#" class="on">내 체험</a>
+    <a href="#">로그아웃</a>
+  </header>
+  <main>
+    <h1>내 체험</h1>
+    <div class="sum">
+      <div><b>34,700</b><span>원 지켰어요</span></div>
+      <div><b>4</b><span>건 진행 중</span></div>
+    </div>
+
+    <div class="list">
+      <article class="ticket hot">
+        <div class="main">
+          <div class="name">티빙 <small>월 9,500원</small></div>
+          <dl class="dates">
+            <div><dt>시작</dt><dd>11/20</dd></div>
+            <div class="safe"><dt>안전 만료</dt><dd>12/03 목</dd></div>
+            <div class="bill"><dt>결제 예정</dt><dd>12/04 금</dd></div>
+          </dl>
+          <div class="acts"><button class="btn">해지하러 가기</button><button class="lnk">계속 쓸래요</button></div>
+        </div>
+        <div class="stub"><div class="d">D-<span class="num" data-to="2">2</span></div><div class="cap">안전 만료까지</div></div>
+      </article>
+
+      <article class="ticket">
+        <div class="main">
+          <div class="name">YouTube Premium <small>월 14,900원</small></div>
+          <dl class="dates">
+            <div><dt>시작</dt><dd>11/10</dd></div>
+            <div class="safe"><dt>안전 만료</dt><dd>12/09 수</dd></div>
+            <div class="bill"><dt>결제 예정</dt><dd>12/10 목</dd></div>
+          </dl>
+          <div class="acts"><button class="lnk">해지 방법 보기</button></div>
+        </div>
+        <div class="stub"><div class="d">D-<span class="num" data-to="8">8</span></div><div class="cap">안전 만료까지</div></div>
+      </article>
+
+      <article class="ticket">
+        <div class="main">
+          <div class="name">Duolingo Super <small>월 12,900원</small></div>
+          <dl class="dates">
+            <div><dt>시작</dt><dd>12/01</dd></div>
+            <div class="safe"><dt>안전 만료</dt><dd>12/17 목</dd></div>
+            <div class="bill"><dt>결제 예정</dt><dd>12/18 금</dd></div>
+          </dl>
+          <div class="acts"><button class="lnk">해지 방법 보기</button></div>
+        </div>
+        <div class="stub"><div class="d">D-<span class="num" data-to="16">16</span></div><div class="cap">안전 만료까지</div></div>
+      </article>
+
+      <article class="ticket">
+        <div class="main">
+          <div class="name">쿠팡 와우 <small>월 7,890원</small></div>
+          <dl class="dates">
+            <div><dt>시작</dt><dd>11/23</dd></div>
+            <div class="safe"><dt>안전 만료</dt><dd>12/22 화</dd></div>
+            <div class="bill"><dt>결제 예정</dt><dd>12/23 수</dd></div>
+          </dl>
+          <div class="acts"><button class="lnk">해지 방법 보기</button></div>
+        </div>
+        <div class="stub"><div class="d">D-<span class="num" data-to="21">21</span></div><div class="cap">안전 만료까지</div></div>
+      </article>
+    </div>
+  </main>
+<script src="a-motion.js"></script>
+<script>
+  // 한 번만 일어나는 장면: 목록이 열릴 때 D-숫자가 굴러서 맞춰진다
+  document.querySelectorAll('.num').forEach((el, i) => {
+    AM.roll(el, Number(el.dataset.to), { from: Number(el.dataset.to) + 6, delay: i * 90 });
+  });
+  // 해지하러 가기: 스텁이 찢겨 떨어진다
+  document.querySelectorAll('.btn').forEach((b) => b.addEventListener('click', () => {
+    const stub = b.closest('.ticket').querySelector('.stub');
+    AM.tear(stub);
+    AM.toast('해지 페이지로 이동해요. (시안에서는 이동하지 않아요)');
+  }));
+</script>
+</body>
+</html>

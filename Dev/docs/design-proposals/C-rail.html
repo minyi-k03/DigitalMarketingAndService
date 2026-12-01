@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구독컷 시안 C 타임라인 레일</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --ink: #0f1b2d;
+    --ink-soft: #566274;
+    --line: #d5dbe3;
+    --safe: #1f9d6b;
+    --warn: #f5b700;
+    --bill: #e5484d;
+    --days: 28;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font-family: 'Noto Sans KR', sans-serif; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; align-items: center; gap: 26px; max-width: 1080px; margin: 0 auto; padding: 18px 24px; }
+  .mark { font-weight: 700; font-size: 20px; margin-right: auto; letter-spacing: -0.03em; }
+  .bar a { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+  .bar a.on { color: var(--ink); font-weight: 700; }
+  main { max-width: 1080px; margin: 0 auto; padding: 8px 24px 64px; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+  .sum { margin: 6px 0 26px; color: var(--ink-soft); }
+  .sum b { color: var(--ink); font-size: 18px; }
+
+  .chart { background: #fff; border-top: 2px solid var(--ink); }
+  /* 가로축: 이름 칸 + 28일 칸 + 버튼 칸 */
+  .axis, .row { display: grid; grid-template-columns: 168px 1fr 132px; align-items: center; column-gap: 20px; }
+  .axis { padding: 10px 20px 0; height: 38px; border-bottom: 1px solid var(--line); }
+  .ticks { position: relative; height: 100%; }
+  .ticks span { position: absolute; top: 4px; font-size: 12px; color: var(--ink-soft); transform: translateX(-2px); }
+  .ticks span::before { content: ''; position: absolute; left: 2px; top: 18px; height: 14px; border-left: 1px solid var(--line); }
+  .ticks .now { color: var(--ink); font-weight: 700; }
+
+  .row { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .who b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .who span { font-size: 13px; color: var(--ink-soft); }
+  .d { font-size: 13px; font-weight: 700; color: var(--ink); }
+  .row.hot .d { color: var(--bill); }
+
+  .track { position: relative; height: 26px; }
+  .track::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; border-top: 1px dashed var(--line); }
+  .seg { position: absolute; top: 6px; height: 14px; border-radius: 2px; }
+  .seg.safe { background: var(--safe); left: 0; }
+  .seg.warn { background: var(--warn); }
+  .bline { position: absolute; top: 0; height: 26px; border-left: 3px solid var(--bill); }
+  .bline em { position: absolute; top: -16px; left: 6px; font-style: normal; font-size: 12px; font-weight: 600; color: var(--bill); white-space: nowrap; }
+  .nowline { position: absolute; left: 0; top: -2px; height: 30px; border-left: 2px solid var(--ink); }
+
+  .act { justify-self: end; }
+  .btn { background: var(--ink); color: #fff; border: 0; border-radius: 3px; padding: 9px 16px; font: 600 14px 'Noto Sans KR', sans-serif; }
+  .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 500; }
+
+  .key { display: flex; gap: 22px; color: var(--ink-soft); font-size: 13px; margin-top: 14px; flex-wrap: wrap; }
+  .key i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+
+  @media (max-width: 640px) {
+    .bar { padding: 14px 16px; gap: 16px; }
+    main { padding: 2px 0 48px; }
+    h1, .sum { padding: 0 16px; }
+    .axis { grid-template-columns: 1fr; padding: 10px 16px 0; }
+    .axis > :first-child { display: none; }
+    .axis > :last-child { display: none; }
+    .row { grid-template-columns: 1fr auto; grid-template-areas: "who act" "track track"; row-gap: 22px; padding: 16px; }
+    .who { grid-area: who; }
+    .act { grid-area: act; }
+    .track { grid-area: track; margin-top: 6px; }
+    .key { padding: 0 16px; }
+  }
+</style>
+</head>
+<body>
+  <header class="bar">
+    <span class="mark">구독컷</span>
+    <a href="#">무료체험</a>
+    <a href="#" class="on">내 체험</a>
+    <a href="#">로그아웃</a>
+  </header>
+  <main>
+    <h1>내 체험</h1>
+    <p class="sum"><b>34,700원</b> 지켰어요, <b>4건</b> 진행 중이에요. 급한 순서로 정렬했어요.</p>
+
+    <div class="chart" id="chart">
+      <div class="axis">
+        <span></span>
+        <div class="ticks" id="ticks"></div>
+        <span></span>
+      </div>
+    </div>
+
+    <div class="key">
+      <span><i style="background:var(--safe)"></i>안전하게 해지할 수 있는 기간</span>
+      <span><i style="background:var(--warn)"></i>안전 만료일 이후, 결제 직전</span>
+      <span><i style="background:var(--bill);width:3px;height:14px"></i>결제 예정일</span>
+    </div>
+  </main>
+<script>
+  // 기준일 2026-12-01 = 0일. 축은 28일.
+  const DAYS = 28;
+  const pct = n => (n / DAYS * 100).toFixed(3) + '%';
+  const ticks = document.getElementById('ticks');
+  [[0, '오늘 12/01'], [7, '12/08'], [14, '12/15'], [21, '12/22']].forEach(([n, t]) => {
+    ticks.insertAdjacentHTML('beforeend', `<span class="${n === 0 ? 'now' : ''}" style="left:${pct(n)}">${t}</span>`);
+  });
+  const items = [
+    { name: '티빙',            price: '월 9,500원',  safe: 2,  bill: 3,  label: '12/04 결제', hot: true,  btn: '해지하러 가기' },
+    { name: 'YouTube Premium', price: '월 14,900원', safe: 8,  bill: 9,  label: '12/10 결제', btn: '해지 방법' },
+    { name: 'Duolingo Super',  price: '월 12,900원', safe: 16, bill: 17, label: '12/18 결제', btn: '해지 방법' },
+    { name: '쿠팡 와우',        price: '월 7,890원',  safe: 21, bill: 22, label: '12/23 결제', btn: '해지 방법' },
+  ];
+  const chart = document.getElementById('chart');
+  items.forEach(it => {
+    chart.insertAdjacentHTML('beforeend', `
+      <div class="row ${it.hot ? 'hot' : ''}">
+        <div class="who"><b>${it.name}</b><span>${it.price}</span> <span class="d">D-${it.safe}</span></div>
+        <div class="track">
+          <div class="nowline"></div>
+          <div class="seg safe" style="width:${pct(it.safe)}"></div>
+          <div class="seg warn" style="left:${pct(it.safe)};width:${pct(it.bill - it.safe)}"></div>
+          <div class="bline" style="left:${pct(it.bill)}"><em>${it.label}</em></div>
+        </div>
+        <div class="act"><button class="btn ${it.hot ? '' : 'ghost'}">${it.btn}</button></div>
+      </div>`);
+  });
+</script>
+</body>
+</html>

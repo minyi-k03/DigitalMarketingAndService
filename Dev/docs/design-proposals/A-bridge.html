@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>구독컷 시안 A 해지 브릿지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --concrete: #e8eaed;
+    --ink: #15171c;
+    --ink-soft: #4a4f58;
+    --line: #c6cad1;
+    --paper: #fbfbfa;
+    --marker: #ffe23b;
+    --alarm: #f2431e;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--concrete); color: var(--ink); font-family: 'IBM Plex Sans KR', sans-serif; font-size: 15px; line-height: 1.5; }
+  .bar { display: flex; align-items: center; gap: 28px; max-width: 1040px; margin: 0 auto; padding: 18px 24px; }
+  .mark { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; margin-right: auto; }
+  .bar a { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+  .bar a.on { color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+  main { max-width: 600px; margin: 0 auto; padding: 4px 24px 64px; display: grid; gap: 20px; }
+  .back { color: var(--ink-soft); text-decoration: none; font-weight: 500; width: fit-content; }
+
+  .head { display: flex; align-items: center; gap: 14px; }
+  .mono { flex: none; width: 52px; height: 52px; border: 1.5px solid var(--ink); border-radius: 4px; display: grid; place-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 28px; background: #fff; }
+  h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; }
+  .tag { display: inline-block; margin-top: 4px; padding: 1px 9px; border: 1.5px solid var(--ink); border-radius: 2px; font-size: 13px; font-weight: 600; }
+  .lead { font-size: 16px; }
+
+  .callout { padding: 12px 16px; background: var(--marker); font-weight: 500; border-radius: 2px; }
+
+  /* 해지 방법: 실제 순서가 있는 내용이라 번호를 쓴다 */
+  .sheet { background: var(--paper); border-radius: 6px; padding: 20px 22px; }
+  .sheet h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .sheet h2 small { font-size: 13px; font-weight: 400; color: var(--ink-soft); }
+  .steps { list-style: none; padding: 0; margin: 16px 0 2px; display: grid; gap: 0; }
+  .steps li { position: relative; display: grid; grid-template-columns: 30px 1fr; gap: 14px; padding-bottom: 18px; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before { content: ''; position: absolute; left: 14px; top: 30px; bottom: 2px; border-left: 2px dashed var(--line); }
+  .steps li:last-child::before { display: none; }
+  .steps .n { width: 30px; height: 30px; border: 1.5px solid var(--ink); border-radius: 3px; display: grid; place-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 18px; background: #fff; }
+  .steps p { padding-top: 3px; }
+
+  /* 절취선: 안내와 행동을 가르는 한 곳의 강조 */
+  .cut { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: 14px; font-weight: 500; margin: 6px 0 -2px; }
+  .cut b { font-weight: 500; }
+  .cut .dl { flex: 0 0 18px; border-top: 2px dashed var(--ink); transition: transform .4s var(--ease); }
+  .cut .dr { flex: 1; border-top: 2px dashed var(--ink); clip-path: inset(0 100% 0 0); transition: clip-path .9s var(--ease), transform .4s var(--ease); }
+  .cut.on .dr { clip-path: inset(0 0 0 0); }
+  .cut.snipped .dl { transform: translateX(-7px); }
+  .cut.snipped .dr { transform: translateX(7px); }
+  .reasons button { background-image: linear-gradient(var(--marker), var(--marker)); background-repeat: no-repeat; background-size: 0 100%; transition: background-size .38s var(--ease), transform .16s var(--ease); }
+  .reasons button.picked { background-size: 100% 100%; }
+  .reasons button.picked span { color: var(--ink); }
+  .cut svg { flex: none; }
+
+  .reasons { background: var(--paper); border-radius: 6px; padding: 18px 22px 8px; }
+  .reasons h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  .reasons .hint { color: var(--ink-soft); font-size: 14px; margin: 2px 0 8px; }
+  .reasons button { display: flex; width: 100%; justify-content: space-between; align-items: center; padding: 15px 0; background-color: transparent; border: 0; border-top: 1px solid var(--line); font: 500 16px 'IBM Plex Sans KR', sans-serif; color: var(--ink); text-align: left; cursor: pointer; }
+  .reasons button span { color: #8a909a; font-size: 20px; line-height: 1; }
+
+  .action { background: var(--paper); border-radius: 6px; padding: 18px 22px; display: grid; gap: 12px; }
+  .btn { display: block; width: 100%; background: var(--ink); color: #fff; border: 0; border-radius: 2px; padding: 15px 18px; font: 600 16px 'IBM Plex Sans KR', sans-serif; text-align: center; }
+  .copyrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .copyrow code { flex: 1 1 12em; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 3px; background: #fff; font: 400 14px 'IBM Plex Sans KR', sans-serif; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 2px; padding: 10px 16px; font: 600 15px 'IBM Plex Sans KR', sans-serif; }
+  .pc { display: grid; gap: 8px; }
+  .pc b { font-size: 15px; }
+  .pc span { color: var(--ink-soft); font-size: 14px; }
+
+  .report h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+  .report p { color: var(--ink-soft); font-size: 14px; margin: 2px 0 12px; }
+  .report .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .only-guide { display: none; }
+  .stack { display: grid; gap: 16px; }
+  body.guide .only-guide { display: grid; }
+  body.guide .tag.only-guide { display: inline-block; }
+  body.guide .only-poll { display: none; }
+
+  @media (max-width: 560px) {
+    .bar { padding: 14px 16px; gap: 18px; }
+    main { padding: 2px 16px 48px; gap: 16px; }
+    h1 { font-size: 22px; }
+    .mono { width: 46px; height: 46px; font-size: 24px; }
+    .sheet, .reasons, .action { padding-left: 16px; padding-right: 16px; }
+    .report .pair { grid-template-columns: 1fr; }
+  }
+</style>
+<link rel="stylesheet" href="a-soft.css">
+</head>
+<body>
+  <header class="bar">
+    <span class="mark">구독컷</span>
+    <a href="#">무료체험</a>
+    <a href="#" class="on">내 체험</a>
+    <a href="#">로그아웃</a>
+  </header>
+  <main>
+    <a class="back" href="#">← 체험 상세</a>
+
+    <header class="head">
+      <div class="mono">쿠</div>
+      <div>
+        <h1>쿠팡 와우</h1>
+        <span class="tag only-poll">해지 안내</span>
+        <span class="tag only-guide">다음 달 결제 막기</span>
+      </div>
+    </header>
+
+    <p class="callout only-guide">다음 달 결제를 막기 위한 해지 방법이에요. 이 화면에서는 체험 기록이 바뀌지 않아요.</p>
+    <p class="lead">해지해도 결제 기간 끝까지는 이용할 수 있어요.</p>
+
+    <section class="sheet">
+      <h2>해지 방법 <small>11/27 확인</small></h2>
+      <ol class="steps">
+        <li><span class="n">1</span><p>마이쿠팡에서 와우 멤버십 관리로 들어가세요.</p></li>
+        <li><span class="n">2</span><p>멤버십 해지하기를 누르세요.</p></li>
+        <li><span class="n">3</span><p>혜택 안내 화면에서 해지를 한 번 더 눌러 마치세요.</p></li>
+      </ol>
+    </section>
+
+    <!-- 사유 선택 모드(POLL) -->
+    <div class="only-poll stack">
+      <div class="cut" id="cut">
+        <i class="dl"></i>
+        <svg class="sc" id="sc" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d2129" stroke-width="1.8" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/></svg>
+        <b>여기서부터 해지를 시작해요</b>
+        <i class="dr"></i>
+      </div>
+      <section class="reasons">
+        <h2>왜 해지하려고 하세요?</h2>
+        <p class="hint">하나를 누르면 바로 해지 페이지로 이동해요.</p>
+        <button>가격 부담<span>›</span></button>
+        <button>기능·성능 부족<span>›</span></button>
+        <button>사용성·UI 복잡<span>›</span></button>
+        <button>단기 목적 달성<span>›</span></button>
+        <button>다른 서비스로 이동<span>›</span></button>
+      </section>
+    </div>
+
+    <!-- 다음 달 결제 막기 모드(GUIDE_ONLY) -->
+    <section class="action only-guide">
+      <button class="btn">해지 페이지 열기</button>
+      <div class="pc">
+        <b>PC에서 해지하려면</b>
+        <div class="copyrow"><code>https://www.coupang.com/np/wow/cancel</code><button class="ghost">링크 복사</button></div>
+        <span>링크 복사됨. PC 주소창에 붙여넣어 주세요.</span>
+      </div>
+    </section>
+
+    <section class="report">
+      <h2>경로가 달라졌나요?</h2>
+      <p>링크가 열리지 않거나 안내 순서가 실제 화면과 다르면 알려 주세요.</p>
+      <div class="pair"><button class="ghost">해지 링크가 안 열려요</button><button class="ghost">해지 방법이 달라요</button></div>
+    </section>
+  </main>
+<script src="a-motion.js"></script>
+<script>
+  if (location.search.includes('mode=guide')) document.body.classList.add('guide');
+  // 한 번만 일어나는 장면: 절취선이 그어지고 가위가 찰칵
+  const cut = document.getElementById('cut');
+  setTimeout(() => { if (cut) { cut.classList.add('on'); setTimeout(() => AM.snip(document.getElementById('sc')), 700); } }, 250);
+  // 사유를 고르면 선이 갈라지고 선택한 줄이 칠해진다
+  document.querySelectorAll('.reasons button').forEach((btn) => btn.addEventListener('click', () => {
+    const all = document.querySelectorAll('.reasons button');
+    all.forEach((x) => x.classList.toggle('picked', x === btn));
+    cut.classList.add('snipped'); AM.snip(document.getElementById('sc'));
+    AM.toast('해지 페이지로 이동해요. (시안에서는 이동하지 않아요)');
+    setTimeout(() => { cut.classList.remove('snipped'); all.forEach((x) => x.classList.remove('picked')); }, 2200);
+  }));
+  // 링크 복사
+  document.querySelectorAll('.copyrow .ghost').forEach((g) => g.addEventListener('click', () => {
+    const old = g.textContent; g.textContent = '복사됨'; AM.snip(g);
+    setTimeout(() => { g.textContent = old; }, 1400);
+  }));
+</script>
+</body>
+</html>
