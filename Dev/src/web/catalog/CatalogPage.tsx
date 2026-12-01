@@ -232,7 +232,10 @@ function CatalogCard({ item }: { item: CatalogItemPublicView }) {
   return (
     <Link
       to={`/catalog/${encodeURIComponent(item.id)}`}
-      className={`${ticket.ticket} ${ticket.card} ${ticket.lift} ${stopped ? ticket.stopped : ''}`}
+      // 체험 기간 스텁은 노란색(사용자 결정 2026-12-01). 게시 중단 카드는 비운 채로 둔다
+      className={`${ticket.ticket} ${ticket.card} ${ticket.lift} ${
+        stopped ? ticket.stopped : ticket.hot
+      }`}
     >
       <div className={`${ticket.main} ${styles.cardMain}`}>
         <div className={styles.cardHead}>
