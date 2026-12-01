@@ -80,11 +80,12 @@ export function AdminLayout() {
             </Link>
           ))}
         </nav>
+        {/* 모든 관리 화면에 붙는 버튼이라 테두리 버튼으로 둔다. 먹색 주 버튼은 각 화면의 저장·등록에 쓴다 */}
         <div className={styles.buttonRow}>
-          <Link to="/admin/catalog/new" className={buttons.utility}>
+          <Link to="/admin/catalog/new" className={buttons.secondary}>
             + 새 서비스 등록
           </Link>
-          <Link to="/admin/catalog/new-sponsored" className={buttons.primary}>
+          <Link to="/admin/catalog/new-sponsored" className={buttons.secondary}>
             + 제휴 체험 등록
           </Link>
         </div>

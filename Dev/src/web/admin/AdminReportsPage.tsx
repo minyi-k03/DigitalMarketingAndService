@@ -119,8 +119,9 @@ export function AdminReportsPage() {
                             <button
                               key={action.status}
                               type="button"
+                              // 행마다 반복되므로 먹색 주 버튼 대신 테두리 버튼으로 구분한다
                               className={
-                                action.status === 'FIXED' ? buttons.primary : buttons.utility
+                                action.status === 'FIXED' ? buttons.secondary : buttons.utility
                               }
                               disabled={resolve.isPending}
                               onClick={() => {

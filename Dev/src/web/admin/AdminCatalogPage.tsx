@@ -126,8 +126,9 @@ export function AdminCatalogPage() {
                         <span className={styles.rowMain}>
                           <span className={styles.rowName}>{item.name}</span>
                           <span className={styles.meta}>
-                            월 {won(item.monthlyPrice)} · 체험 {item.defaultTrialDays}일
-                            {owner ? ` · ${owner}` : ''}
+                            <span>월 {won(item.monthlyPrice)}</span>
+                            <span>체험 {item.defaultTrialDays}일</span>
+                            {owner ? <span>{owner}</span> : null}
                           </span>
                         </span>
                       </Link>

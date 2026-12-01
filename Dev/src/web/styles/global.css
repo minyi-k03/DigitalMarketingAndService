@@ -7,10 +7,6 @@
   --t-hover: 320ms;
   --t-sheet: 320ms;
   --t-toast: 300ms;
-
-  /* 이전 이름. 관리 콘솔을 옮기면 지운다 */
-  --ease-out: var(--ease);
-  --t-ui: 220ms;
 }
 
 *,
