@@ -1,3 +1,4 @@
+import type { AnalyticsService } from '../modules/analytics';
 import type { CatalogService } from '../modules/catalog';
 import type { EscapeBridgeService } from '../modules/escape-bridge';
 import type { IdentityService } from '../modules/identity';
@@ -14,4 +15,5 @@ export interface AppDeps {
   catalog: CatalogService;
   trialTracking: TrialTrackingService;
   escapeBridge: EscapeBridgeService;
+  analytics: AnalyticsService;
 }

@@ -30,6 +30,9 @@ export function Layout() {
                 <NavLink to="/" end className={styles.navLink}>
                   무료체험
                 </NavLink>
+                <NavLink to="/lounge" className={styles.navLink}>
+                  제휴 체험
+                </NavLink>
                 <NavLink to="/trials" className={styles.navLink}>
                   내 체험
                 </NavLink>

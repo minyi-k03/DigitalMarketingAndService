@@ -5,6 +5,7 @@ import type { Env } from './env';
 import { createApp } from './http/app';
 import type { AppDeps } from './http/deps';
 import { createConsoleLogger } from './http/logger';
+import { createAnalyticsService } from './modules/analytics';
 import { createCatalogService } from './modules/catalog';
 import { createEscapeBridgeService } from './modules/escape-bridge';
 import { createIdentityService, type IdentityService } from './modules/identity';
@@ -47,6 +48,7 @@ function buildDeps(env: Env) {
     sender,
   });
   const escapeBridge = createEscapeBridgeService({ trialTracking, catalog, db: env.DB, clock });
+  const analytics = createAnalyticsService({ db: env.DB, clock, catalog });
   const app: AppDeps = {
     clock,
     db: env.DB,
@@ -55,6 +57,7 @@ function buildDeps(env: Env) {
     catalog,
     trialTracking,
     escapeBridge,
+    analytics,
   };
   return { app, canSend: sender !== undefined };
 }

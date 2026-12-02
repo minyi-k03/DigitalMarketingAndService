@@ -7,6 +7,7 @@ import { AdminReportsPage } from '../admin/AdminReportsPage';
 import { BridgePage } from '../bridge/BridgePage';
 import { CatalogDetail } from '../catalog/CatalogDetail';
 import { CatalogPage } from '../catalog/CatalogPage';
+import { LoungePage } from '../lounge/LoungePage';
 import { RefundTemplatePage } from '../trials/RefundTemplatePage';
 import { TrialDetail } from '../trials/TrialDetail';
 import { TrialsPage } from '../trials/TrialsPage';
@@ -23,6 +24,8 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <CatalogPage /> },
       { path: 'catalog/:catalogItemId', element: <CatalogDetail /> },
+      // 발표용 B2B(D-17, T60): 제휴 체험 라운지와 피처드 슬롯
+      { path: 'lounge', element: <LoungePage /> },
       // `/trials/:id`는 BILLING_CHECK 알림의 도착지이기도 하다 (architecture §5.5)
       { path: 'trials', element: <TrialsPage /> },
       { path: 'trials/:trialRecordId', element: <TrialDetail /> },

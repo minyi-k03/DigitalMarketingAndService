@@ -458,7 +458,7 @@
 
 | TASK | 내용 | 선행 | 완료 기준 | 상태 |
 | :--- | :--- | :--- | :--- | :--- |
-| T60 | 제휴 체험 라운지(`published_at` 내림차순)와 피처드 슬롯(`featured_order`, 최대 3개). `FeaturedEvent` 노출·클릭 기록(노출 하루 1회 중복 제거) | T10, T35 | V-02 중 정렬·슬롯 순서, BA "`FeaturedEvent` 노출 하루 1회 중복 제거" | `대기` |
+| T60 | 제휴 체험 라운지(`published_at` 내림차순)와 피처드 슬롯(`featured_order`, 최대 3개). `FeaturedEvent` 노출·클릭 기록(노출 하루 1회 중복 제거) | T10, T35 | V-02 중 정렬·슬롯 순서, BA "`FeaturedEvent` 노출 하루 1회 중복 제거" | `완료 (2026-12-02 구현, 미커밋. 사용자 승인으로 openapi 4건 추가: GET /api/lounge·/api/featured-slots, POST /api/featured-events, PUT /api/admin/featured-slots. analytics 모듈 신설(recordFeaturedEvent), Catalog에 listLounge·listFeaturedSlots·setFeaturedSlots, 화면 /lounge. T35 없이 진행(테스트는 자체 데이터). 운영자 슬롯 지정 화면은 만들지 않음 — API·시드로 지정. 남은 것: 브라우저 점검, 슬롯 수 설정값화(T42))` |
 | T61 | 파트너 대리 제출·검수 콘솔(T30 폼 재사용, `SUBMITTED → PUBLISHED/REJECTED`, 파트너 최소 등록) | T30 | CM 게시 상태 전이, `SPONSORED_TRIAL`의 `ownerPartnerId`·`signupUrl` 필수 | `완료 (2026-11-27 구현·커밋 e62279a. 사용자 승인으로 서버 `GET/POST /api/admin/partners`·`openapi.yaml` 추가. 같은 날 agent-browser로 브라우저 점검 통과: 파트너 등록 → 체험 제출 → 검수 대기 필터 → 게시/반려, 360px, 일반 계정 차단, 파트너 조회 실패 안내. 사용자 결정 대기: 게시 뒤 소유 파트너 변경, 회사명 중복)` |
 | T62 | 대안 매칭 배너(트리거·사유 필터·후보 선정·7일 1회, 앱 안 배너만) | T14, T60 | BA "`AlternativeMatch`" 전 항목 | `대기` (지연 시 가장 먼저 축소) |
 | T63 | 이탈 분석 리포트 화면(`ExitReason` 분포, 해지 시도율·확정률, 유지·결제 비율, 분야 평균, 노출·클릭 수). TT 공개 집계 조회만 사용 | T14, T60 | `VOIDED` 제외, 응답에 `userId` 등 식별 정보 없음, 새 투표가 다시 조회했을 때 반영 | `대기` |

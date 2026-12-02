@@ -118,6 +118,52 @@ export async function listPubliclyVisibleItems(
   return results.map(toCatalogItem);
 }
 
+/** 제휴 체험 라운지: 게시 중인 SponsoredTrial 전체를 최근 게시 순으로 (SPEC §16, V-02) */
+export async function listLoungeItems(db: D1Database): Promise<CatalogItem[]> {
+  const { results } = await db
+    .prepare(
+      `${SELECT_ITEM}
+       WHERE kind = 'SPONSORED_TRIAL' AND publication_status = 'PUBLISHED'
+       ORDER BY published_at DESC, rowid DESC`,
+    )
+    .all<CatalogItemRow>();
+  return results.map(toCatalogItem);
+}
+
+/** 피처드 슬롯: 지정된 항목을 순서(`featured_order`) 오름차순으로. 게시 중인 SponsoredTrial만 나온다 */
+export async function listFeaturedSlotItems(db: D1Database, limit: number): Promise<CatalogItem[]> {
+  const { results } = await db
+    .prepare(
+      `${SELECT_ITEM}
+       WHERE kind = 'SPONSORED_TRIAL' AND publication_status = 'PUBLISHED' AND featured_order IS NOT NULL
+       ORDER BY featured_order ASC LIMIT ?`,
+    )
+    .bind(limit)
+    .all<CatalogItemRow>();
+  return results.map(toCatalogItem);
+}
+
+/**
+ * 피처드 슬롯 전체를 `ids` 순서로 바꾸는 statement 목록. 한 batch로 실행해야 한다.
+ * `featured_order`는 유일하므로 먼저 모두 비운 뒤 1부터 채운다.
+ */
+export function replaceFeaturedSlotsStatements(
+  db: D1Database,
+  ids: string[],
+): D1PreparedStatement[] {
+  return [
+    db.prepare('UPDATE catalog_items SET featured_order = NULL WHERE featured_order IS NOT NULL'),
+    ...ids.map((id, index) =>
+      db
+        .prepare(
+          `UPDATE catalog_items SET featured_order = ?
+           WHERE id = ? AND kind = 'SPONSORED_TRIAL' AND publication_status = 'PUBLISHED'`,
+        )
+        .bind(index + 1, id),
+    ),
+  ];
+}
+
 export async function findItemById(db: D1Database, id: string): Promise<CatalogItem | null> {
   const row = await db.prepare(`${SELECT_ITEM} WHERE id = ?`).bind(id).first<CatalogItemRow>();
   return row ? toCatalogItem(row) : null;

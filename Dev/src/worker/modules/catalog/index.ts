@@ -7,18 +7,22 @@ import {
   updateCatalogItem,
   type UpdateCatalogItemRequest,
 } from './application/admin';
+import { setFeaturedSlots } from './application/featured-slots';
 import { createPartner, listPartners } from './application/partners';
 import {
   getCatalogItem,
   getEscapeContent,
   getTrackingTerms,
   listCatalog,
+  listFeaturedSlots,
+  listLounge,
   type ListCatalogFilter,
 } from './application/queries';
 import type { CatalogActor, CatalogDeps } from './deps';
 import type { PublicationStatus } from './domain/publication-status';
 
 export type { CatalogActor, CatalogDeps } from './deps';
+export { FEATURED_SLOT_COUNT } from './domain/featured-slots';
 export type { CatalogItem, Partner, PublicationStatus } from './infra/catalog-repo';
 export type {
   CatalogItemPublicView,
@@ -45,6 +49,10 @@ export function createCatalogService(deps: CatalogDeps) {
     createPartner: (input: Parameters<typeof createPartner>[1]) => createPartner(deps, input),
     listPartners: () => listPartners(deps),
     listCatalog: (filter?: ListCatalogFilter) => listCatalog(deps, filter),
+    listLounge: () => listLounge(deps),
+    listFeaturedSlots: () => listFeaturedSlots(deps),
+    setFeaturedSlots: (actor: CatalogActor, catalogItemIds: string[]) =>
+      setFeaturedSlots(deps, actor, catalogItemIds),
     getCatalogItem: (id: string) => getCatalogItem(deps, id),
     getTrackingTerms: (id: string) => getTrackingTerms(deps, id),
     getEscapeContent: (id: string) => getEscapeContent(deps, id),

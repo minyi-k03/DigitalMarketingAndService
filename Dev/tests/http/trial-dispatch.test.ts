@@ -119,6 +119,7 @@ describe('늦은 등록 즉시 발송 (waitUntil) [S6][S13][T17]', () => {
         },
       },
       escapeBridge: built.escapeBridge,
+      analytics: built.analytics,
     });
 
     const res = await failing.request(

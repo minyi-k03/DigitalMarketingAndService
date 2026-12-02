@@ -5,6 +5,7 @@ import { createApp } from '../../src/worker/http/app';
 import { redact, type Logger } from '../../src/worker/http/logger';
 import { validateJson } from '../../src/worker/http/validate';
 import { DomainError, type DomainErrorCode } from '../../src/worker/platform/errors';
+import { createAnalyticsService } from '../../src/worker/modules/analytics';
 import { createCatalogService } from '../../src/worker/modules/catalog';
 import { createEscapeBridgeService } from '../../src/worker/modules/escape-bridge';
 import { createIdentityService } from '../../src/worker/modules/identity';
@@ -49,6 +50,7 @@ function buildApp() {
     catalog,
     trialTracking,
     escapeBridge,
+    analytics: createAnalyticsService({ db: env.DB, clock, catalog }),
   });
 
   app.post(

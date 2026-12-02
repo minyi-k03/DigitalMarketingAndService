@@ -1,7 +1,10 @@
 import type { components } from '../../../../shared/api-types';
 import type { CatalogDeps } from '../deps';
 import { DomainError } from '../../../platform/errors';
+import { FEATURED_SLOT_COUNT } from '../domain/featured-slots';
 import {
+  listFeaturedSlotItems,
+  listLoungeItems,
   listPubliclyVisibleItems,
   type CatalogItem,
   type PublicationStatus,
@@ -54,6 +57,18 @@ export async function listCatalog(
   filter: ListCatalogFilter = {},
 ): Promise<CatalogItemPublicView[]> {
   const items = await listPubliclyVisibleItems(deps.db, filter);
+  return items.flatMap((item) => toPublicView(item) ?? []);
+}
+
+/** 제휴 체험 라운지. PUBLISHED SponsoredTrial만 최근 게시 순으로 나온다 (V-02) */
+export async function listLounge(deps: CatalogDeps): Promise<CatalogItemPublicView[]> {
+  const items = await listLoungeItems(deps.db);
+  return items.flatMap((item) => toPublicView(item) ?? []);
+}
+
+/** 피처드 슬롯. 운영자가 지정한 순서대로 최대 슬롯 수만큼, PUBLISHED SponsoredTrial만 나온다 (V-02) */
+export async function listFeaturedSlots(deps: CatalogDeps): Promise<CatalogItemPublicView[]> {
+  const items = await listFeaturedSlotItems(deps.db, FEATURED_SLOT_COUNT);
   return items.flatMap((item) => toPublicView(item) ?? []);
 }
 

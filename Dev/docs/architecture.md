@@ -111,6 +111,8 @@ Dev/
 | 명령 | `updateCatalogItem(actor, id, patch, { applyBufferToActiveRecords })` | HTTP(OPERATOR+) | §2 반영 규칙, 스토리 48 |
 | 명령 | `changePublicationStatus(actor, id, to)` | HTTP(OPERATOR+) | §2 게시 상태 |
 | 조회/명령 | `listPartners()` / `createPartner({ companyName, contactEmail })` (발표용 최소 등록 `D-17`, 수정·삭제는 T41) | HTTP(OPERATOR+) | §2, §16, T61 |
+| 조회 | `listLounge()` / `listFeaturedSlots()` → `CatalogItemPublicView[]` (`PUBLISHED` `SponsoredTrial`만. 라운지는 `published_at` 내림차순, 슬롯은 `featured_order` 오름차순 최대 3개. 발표용 슬롯 수는 상수 3) | HTTP(공개) | §16, V-02, T60 |
+| 명령 | `setFeaturedSlots(actor, catalogItemIds)` → 슬롯 전체를 요청 순서로 대체(최대 3개, 중복·비게시·`GUARDED_SERVICE`는 `VALIDATION_FAILED`, 단일 `batch`) | HTTP(OPERATOR+) | §16, V-02, T60 |
 | 명령 | `revertCatalogChange(actor, changeLogId)` | HTTP(OPERATOR+) | §16, V-06 |
 | 명령 | `uploadLogo(actor, id, file)` | HTTP(OPERATOR+) | §2 표시 필드 |
 | 명령 | `updateDarkPatternRubric(actor, thresholds)` (전체 등급 재계산) | HTTP(ADMIN) | §2 기준표, 스토리 39 |
@@ -171,6 +173,8 @@ Dev/
 
 **발표용 B2B 단순 버전** (D-17, T60~T63):
 - 공개 함수는 `recordFeaturedEvent`, `pickAlternativeMatch`, `getChurnSummary(catalogItemId, month)`만 둡니다.
+- `recordFeaturedEvent({ userId, catalogItemId, placement, type })` → `{ recorded }` (T60 구현): 대상은 `PUBLISHED` `SponsoredTrial`뿐이며 Catalog의 공개 조회 `getCatalogItem`으로 확인합니다. `IMPRESSION`은 같은 사용자·항목·위치의 KST 하루 1회로 단일 `INSERT … WHERE NOT EXISTS`로 중복 제거하고, `CLICK`은 매번 기록합니다.
+- 라운지·피처드 슬롯 조회는 `catalog_items`를 읽으므로 analytics가 아니라 Catalog의 공개 조회(`listLounge`·`listFeaturedSlots`)입니다.
 - `getChurnSummary`는 TT의 공개 조회 `aggregateTrialOutcomes(filter)`가 돌려준 집계값만 씁니다. 이 조회는 기록 상태별 건수와 `ExitReason` 분포를 `GROUP BY`로 만들며, 개인 식별 정보를 포함하지 않습니다.
 - `ReportGrant`, 최소 표본, CSV 내보내기는 만들지 않습니다.
 

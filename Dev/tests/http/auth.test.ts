@@ -219,6 +219,7 @@ describe('IA 세션 보호 API HTTP 계약 [S16][T05]', () => {
       catalog: built.catalog,
       trialTracking: built.trialTracking,
       escapeBridge: built.escapeBridge,
+      analytics: built.analytics,
     });
 
     const res = await orphaned.request(`${ORIGIN}/api/me`, { headers: { Cookie: cookie } });

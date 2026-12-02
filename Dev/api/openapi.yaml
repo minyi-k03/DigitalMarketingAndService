@@ -18,6 +18,7 @@ tags:
   - name: catalog
   - name: trials
   - name: bridge
+  - name: analytics
   - name: admin
 
 paths:
@@ -160,6 +161,78 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/CatalogItemPublicView' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/lounge:
+    get:
+      tags: [catalog]
+      summary: 제휴 체험 라운지 (SPEC §16, 스토리 3, V-02, 발표용 D-17 T60)
+      description: 게시 중(PUBLISHED)인 SponsoredTrial 전체를 최근 게시 순으로 반환한다. CatalogItemPublicView만 담는다.
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CatalogItemPublicView' }
+  /api/featured-slots:
+    get:
+      tags: [catalog]
+      summary: 피처드 슬롯 (SPEC §16, 스토리 3, V-02, 발표용 D-17 T60)
+      description: 운영자가 지정한 순서대로 최대 3개. 게시 중(PUBLISHED)인 SponsoredTrial만 나온다.
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CatalogItemPublicView' }
+  /api/featured-events:
+    post:
+      tags: [analytics]
+      summary: 제휴 체험 노출·클릭 기록 (SPEC §11 FeaturedEvent, 발표용 D-17 T60)
+      description: |
+        게시 중(PUBLISHED)인 SponsoredTrial만 대상이다. 노출(IMPRESSION)은 같은 사용자·항목·위치
+        기준 KST 하루 1회로 중복 제거하고(`recorded: false`), 클릭(CLICK)은 매번 기록한다.
+        게시 중이 아닌 SponsoredTrial이나 GuardedService는 400, 보이지 않는 항목은 404다.
+        placement는 실제로 그 위치에 보이는 항목만 받는다: FEATURED_SLOT은 지금 슬롯에 올라 있는 항목만,
+        ALTERNATIVE_MATCH_BANNER는 대안 매칭(T62) 전까지 400이다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [catalogItemId, placement, type]
+              properties:
+                catalogItemId: { type: string }
+                placement: { $ref: '#/components/schemas/FeaturedPlacement' }
+                type: { $ref: '#/components/schemas/FeaturedEventType' }
+      responses:
+        '201':
+          description: 기록함 (recorded = true)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeaturedEventReceipt' }
+        '200':
+          description: 같은 날 같은 노출이 이미 있어 기록하지 않음 (recorded = false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FeaturedEventReceipt' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------------------------------------------------------------- trials
@@ -603,6 +676,40 @@ paths:
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /api/admin/featured-slots:
+    put:
+      tags: [admin]
+      summary: 피처드 슬롯 지정 (SPEC §16, V-02, 발표용 D-17 T60)
+      description: |
+        슬롯 전체를 요청한 순서로 바꾼다(최대 3개, 빈 배열이면 비움). 이전 지정은 모두 대체되고,
+        게시 중인 SponsoredTrial이 아니거나 중복·초과이면 400이며 아무것도 바뀌지 않는다.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [catalogItemIds]
+              properties:
+                catalogItemIds:
+                  type: array
+                  maxItems: 3
+                  items: { type: string }
+      responses:
+        '200':
+          description: 지정 뒤의 슬롯
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CatalogItemPublicView' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
   /api/admin/change-logs/{changeLogId}/revert:
     parameters:
       - name: changeLogId
@@ -825,6 +932,17 @@ components:
           schema: { $ref: '#/components/schemas/Problem' }
 
   schemas:
+    FeaturedPlacement:
+      type: string
+      enum: [LOUNGE, FEATURED_SLOT, ALTERNATIVE_MATCH_BANNER]
+    FeaturedEventType:
+      type: string
+      enum: [IMPRESSION, CLICK]
+    FeaturedEventReceipt:
+      type: object
+      required: [recorded]
+      properties:
+        recorded: { type: boolean }
     # ---------- 공통
     KstDate:
       type: string

@@ -330,6 +330,151 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lounge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 제휴 체험 라운지 (SPEC §16, 스토리 3, V-02, 발표용 D-17 T60)
+         * @description 게시 중(PUBLISHED)인 SponsoredTrial 전체를 최근 게시 순으로 반환한다. CatalogItemPublicView만 담는다.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["CatalogItemPublicView"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/featured-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 피처드 슬롯 (SPEC §16, 스토리 3, V-02, 발표용 D-17 T60)
+         * @description 운영자가 지정한 순서대로 최대 3개. 게시 중(PUBLISHED)인 SponsoredTrial만 나온다.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["CatalogItemPublicView"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/featured-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 제휴 체험 노출·클릭 기록 (SPEC §11 FeaturedEvent, 발표용 D-17 T60)
+         * @description 게시 중(PUBLISHED)인 SponsoredTrial만 대상이다. 노출(IMPRESSION)은 같은 사용자·항목·위치
+         *     기준 KST 하루 1회로 중복 제거하고(`recorded: false`), 클릭(CLICK)은 매번 기록한다.
+         *     게시 중이 아닌 SponsoredTrial이나 GuardedService는 400, 보이지 않는 항목은 404다.
+         *     placement는 실제로 그 위치에 보이는 항목만 받는다: FEATURED_SLOT은 지금 슬롯에 올라 있는 항목만,
+         *     ALTERNATIVE_MATCH_BANNER는 대안 매칭(T62) 전까지 400이다.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        catalogItemId: string;
+                        placement: components["schemas"]["FeaturedPlacement"];
+                        type: components["schemas"]["FeaturedEventType"];
+                    };
+                };
+            };
+            responses: {
+                /** @description 같은 날 같은 노출이 이미 있어 기록하지 않음 (recorded = false) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FeaturedEventReceipt"];
+                    };
+                };
+                /** @description 기록함 (recorded = true) */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["FeaturedEventReceipt"];
+                    };
+                };
+                400: components["responses"]["ValidationFailed"];
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/trials": {
         parameters: {
             query?: never;
@@ -1240,6 +1385,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/featured-slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 피처드 슬롯 지정 (SPEC §16, V-02, 발표용 D-17 T60)
+         * @description 슬롯 전체를 요청한 순서로 바꾼다(최대 3개, 빈 배열이면 비움). 이전 지정은 모두 대체되고,
+         *     게시 중인 SponsoredTrial이 아니거나 중복·초과이면 400이며 아무것도 바뀌지 않는다.
+         */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        catalogItemIds: string[];
+                    };
+                };
+            };
+            responses: {
+                /** @description 지정 뒤의 슬롯 */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            items: components["schemas"]["CatalogItemPublicView"][];
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationFailed"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/change-logs/{changeLogId}/revert": {
         parameters: {
             query?: never;
@@ -1581,6 +1777,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** @enum {string} */
+        FeaturedPlacement: "LOUNGE" | "FEATURED_SLOT" | "ALTERNATIVE_MATCH_BANNER";
+        /** @enum {string} */
+        FeaturedEventType: "IMPRESSION" | "CLICK";
+        FeaturedEventReceipt: {
+            recorded: boolean;
+        };
         /** @description KST 달력 날짜 */
         KstDate: string;
         /**

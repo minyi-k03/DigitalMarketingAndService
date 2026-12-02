@@ -11,11 +11,13 @@ import { requireRole } from './middleware/role';
 import { requireSession } from './middleware/session';
 import { INTERNAL_ERROR_PROBLEM, PROBLEM_CONTENT_TYPE, toProblem } from './problem';
 import { adminCatalogRoutes } from './routes/admin-catalog';
+import { adminFeaturedRoutes } from './routes/admin-featured';
 import { adminPartnerRoutes } from './routes/admin-partners';
 import { adminReportRoutes } from './routes/admin-reports';
 import { authRoutes } from './routes/auth';
 import { bridgeRoutes } from './routes/bridge';
 import { catalogRoutes } from './routes/catalog';
+import { featuredRoutes } from './routes/featured';
 import { healthRoutes } from './routes/health';
 import { meRoutes } from './routes/me';
 import { trialRoutes } from './routes/trials';
@@ -41,8 +43,10 @@ export function createApp(deps: AppDeps) {
   app.route('/', meRoutes(deps));
   app.route('/', adminCatalogRoutes(deps));
   app.route('/', adminPartnerRoutes(deps));
+  app.route('/', adminFeaturedRoutes(deps));
   app.route('/', adminReportRoutes(deps));
   app.route('/', catalogRoutes(deps));
+  app.route('/', featuredRoutes(deps));
   app.route('/', trialRoutes(deps));
   app.route('/', bridgeRoutes(deps));
 
