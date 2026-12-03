@@ -15,6 +15,12 @@ export type GuardedServiceSeed = Omit<CatalogItemInput, 'kind' | 'ownerPartnerId
   logoUrl?: string;
 };
 
+/**
+ * 발표용 가상 `GuardedService`(목업). N5 직접 확인값이 아니라 지어낸 서비스이므로 실존 서비스 이름·주소를 쓰지 않고
+ * 이름에 '시연용'을 넣으며 주소는 example.com만 쓴다. 확인일은 시드를 넣은 날(KST)로 채운다.
+ */
+export type DemoGuardedService = Omit<GuardedServiceSeed, 'lastVerifiedAt'>;
+
 /** 가상 파트너(실존 회사 사칭 금지). 이름에 '시연용'을 넣는다 */
 export interface DemoPartner {
   id: string;
@@ -34,6 +40,8 @@ export type DemoSponsoredTrial = Omit<CatalogItemInput, 'kind'> & {
 export interface SeedOptions {
   /** 시드 기준 시각(UTC ISO 8601). 직전 달·이번 달 코호트와 게시 시각의 기준이다 */
   now: string;
-  /** N5에서 직접 확인한 항목. 비어 있으면 GuardedService는 넣지 않는다 */
+  /** N5에서 직접 확인한 항목. 비어 있으면 N5 항목은 넣지 않는다 */
   guardedServices: readonly GuardedServiceSeed[];
+  /** 발표용 가상 GuardedService. 생략하면 `DEMO_GUARDED_SERVICES` 8개를 넣고, `[]`이면 넣지 않는다 */
+  demoGuardedServices?: readonly DemoGuardedService[];
 }

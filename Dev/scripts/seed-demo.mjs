@@ -1,6 +1,6 @@
 // 시연 데이터 시드 (T35, implementation-plan §7.3).
-// 가상 파트너·SponsoredTrial, 리포트용 체험 기록·ExitPoll 응답·FeaturedEvent를 넣고,
-// N5에서 직접 확인한 GuardedService(scripts/seed/guarded-services.ts)가 있으면 함께 넣는다.
+// 가상 파트너·SponsoredTrial, 발표용 가상 GuardedService 8개(scripts/seed/demo-data.ts), 리포트용 체험 기록·ExitPoll 응답·
+// FeaturedEvent를 넣고, N5에서 직접 확인한 GuardedService(scripts/seed/guarded-services.ts)가 있으면 함께 넣는다.
 //
 //   npm run seed:demo                 로컬 D1(기본). 먼저 `npx wrangler d1 migrations apply DB --local`로 스키마를 맞춘다
 //   npm run seed:demo -- --print      SQL만 출력하고 DB에는 쓰지 않는다
@@ -14,7 +14,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { buildDemoSeedSql } from './seed/build-seed.ts';
-import { DEMO_SPONSORED_TRIALS } from './seed/demo-data.ts';
+import { DEMO_GUARDED_SERVICES, DEMO_SPONSORED_TRIALS } from './seed/demo-data.ts';
 import { GUARDED_SERVICES } from './seed/guarded-services.ts';
 
 const args = process.argv.slice(2);
@@ -45,8 +45,9 @@ if (printOnly) {
 
 if (GUARDED_SERVICES.length === 0) {
   console.warn(
-    'GuardedService가 0개입니다. N5에서 직접 확인한 서비스를 scripts/seed/guarded-services.ts에 넣기 전에는 ' +
-      'S-01~S-05 시연용 항목이 없습니다(제휴 체험·리포트 데이터만 들어갑니다).',
+    'N5에서 직접 확인한 GuardedService가 0개입니다(scripts/seed/guarded-services.ts). ' +
+      `발표용 가상 서비스 ${DEMO_GUARDED_SERVICES.length}개('[시연용]', 주소는 example.com)만 들어갑니다. ` +
+      '실서비스 값은 직접 확인한 뒤에만 넣으세요.',
   );
 }
 
@@ -71,7 +72,8 @@ try {
   if (result.status !== 0) fail(`wrangler 실행 실패:\n${result.stderr || result.stdout}`);
   console.log(
     `${remote ? 'production' : '로컬'} D1: 시연 데이터 SQL ${statements.length}문장을 실행했습니다 ` +
-      `(GuardedService ${GUARDED_SERVICES.length}개, 가상 SponsoredTrial ${DEMO_SPONSORED_TRIALS.length}개).`,
+      `(N5 확인 GuardedService ${GUARDED_SERVICES.length}개, 가상 GuardedService ${DEMO_GUARDED_SERVICES.length}개, ` +
+      `가상 SponsoredTrial ${DEMO_SPONSORED_TRIALS.length}개).`,
   );
 } finally {
   rmSync(dir, { recursive: true, force: true });

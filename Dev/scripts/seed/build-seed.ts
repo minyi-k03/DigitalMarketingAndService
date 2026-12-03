@@ -8,7 +8,7 @@
 import { computeDarkPatternLevel } from '../../src/worker/modules/catalog/domain/dark-pattern.ts';
 import { validateCatalogItemInput } from '../../src/worker/modules/catalog/domain/validate-catalog-item.ts';
 import type { components } from '../../src/shared/api-types.ts';
-import { DEMO_PARTNERS, DEMO_SPONSORED_TRIALS } from './demo-data.ts';
+import { DEMO_GUARDED_SERVICES, DEMO_PARTNERS, DEMO_SPONSORED_TRIALS } from './demo-data.ts';
 import type { GuardedServiceSeed, SeedOptions } from './seed-types.ts';
 
 export type { SeedOptions } from './seed-types.ts';
@@ -482,6 +482,7 @@ function featuredEventStatements(item: SeedItem, month: string, timeline: Timeli
 
 /**
  * 시연 시드 SQL을 만든다. 한 줄에 문장 하나다.
+ * N5 확인 GuardedService(`guardedServices`)와 발표용 가상 GuardedService 8개를 함께 넣는다.
  * 직전 달과 이번 달(오늘까지) 코호트의 종료·결제 이후 상태 기록만 만든다. 진행 중 기록(TRACKING·CANCEL_ATTEMPTED)은 없고,
  * 비종료 상태인 MISSED_BILLED에는 건너뛴 결제 확인 알림을 함께 둬 알림·Cron이 시드 기록을 건드리지 않는다.
  */
@@ -490,9 +491,15 @@ export function buildDemoSeedSql(options: SeedOptions): string[] {
     throw new Error('시연 사용자 수가 제휴 체험 수 × 배너 노출 사용자 수보다 적습니다');
   }
   const timeline = createTimeline(options.now);
-  assertGuardedServices(options.guardedServices, timeline.today);
+  // 가상 서비스의 확인일은 시드를 넣은 날이다. N5 항목과 같은 검증기·seedKey 중복 검사를 거친다
+  const demoGuarded = (options.demoGuardedServices ?? DEMO_GUARDED_SERVICES).map((service) => ({
+    ...service,
+    lastVerifiedAt: timeline.today,
+  }));
+  const guardedServices = [...options.guardedServices, ...demoGuarded];
+  assertGuardedServices(guardedServices, timeline.today);
 
-  const { items, statements: catalog } = catalogStatements(options.guardedServices, timeline);
+  const { items, statements: catalog } = catalogStatements(guardedServices, timeline);
   const records = items.flatMap((item, itemIndex) =>
     timeline.months.flatMap((month, monthIndex) => [
       ...trialRecordStatements(item, itemIndex, month, monthIndex, timeline),

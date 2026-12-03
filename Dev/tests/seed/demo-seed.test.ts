@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildDemoSeedSql, type SeedOptions } from '../../scripts/seed/build-seed.ts';
+import { DEMO_GUARDED_SERVICES } from '../../scripts/seed/demo-data.ts';
 import { GUARDED_SERVICES } from '../../scripts/seed/guarded-services.ts';
 import type { GuardedServiceSeed } from '../../scripts/seed/seed-types.ts';
 import { createAnalyticsService } from '../../src/worker/modules/analytics';
@@ -42,7 +43,12 @@ beforeEach(async () => {
 });
 
 async function applySeed(options: Partial<SeedOptions> = {}) {
-  const statements = buildDemoSeedSql({ now: NOW, guardedServices: [], ...options });
+  const statements = buildDemoSeedSql({
+    now: NOW,
+    guardedServices: [],
+    demoGuardedServices: [],
+    ...options,
+  });
   await env.DB.batch(statements.map((sql) => env.DB.prepare(sql)));
   return statements;
 }
@@ -94,7 +100,7 @@ describe('T35 시연 시드: 적용과 멱등성', () => {
     for (const sql of statements) expect(sql).not.toMatch(/[\r\n]/);
   });
 
-  it('해지 경로를 확인한 서비스가 없으면 GuardedService를 하나도 넣지 않는다(N5 전)', async () => {
+  it('N5 확인 서비스도 가상 서비스도 없으면 GuardedService를 하나도 넣지 않는다', async () => {
     await applySeed();
 
     expect(
@@ -457,5 +463,163 @@ describe('T35 시연 시드: 기존 DB 보존과 입력 거부', () => {
     ['범위 밖 체험 일수', { defaultTrialDays: 400 }, /defaultTrialDays/],
   ])('GuardedService 입력 거부 - %s(SPEC §2)', (_label, override, pattern) => {
     expect(() => seedWith(override)).toThrow(pattern);
+  });
+});
+
+describe('T35 시연 시드: 가상 GuardedService 8개(발표용 목업, N5 대체)', () => {
+  const seedDemo = (extra: Partial<SeedOptions> = {}) =>
+    applySeed({ demoGuardedServices: DEMO_GUARDED_SERVICES, ...extra });
+
+  it('가상 서비스는 정확히 8개이고, 옵션을 생략한 기본 실행에도 포함된다', () => {
+    expect(DEMO_GUARDED_SERVICES).toHaveLength(8);
+
+    const byDefault = buildDemoSeedSql({ now: NOW, guardedServices: [] });
+    const explicit = buildDemoSeedSql({
+      now: NOW,
+      guardedServices: [],
+      demoGuardedServices: DEMO_GUARDED_SERVICES,
+    });
+
+    expect(byDefault).toEqual(explicit);
+  });
+
+  it('모두 PUBLISHED GuardedService이고 이름에 시연용을 표시하며, 링크는 example.com뿐이다(실서비스 사칭 금지)', async () => {
+    const { catalog } = setup();
+    await seedDemo();
+
+    const guarded = (await catalog.listAdminCatalogItems()).filter(
+      (item) => item.kind === 'GUARDED_SERVICE',
+    );
+
+    expect(guarded).toHaveLength(8);
+    for (const item of guarded) {
+      expect(item.publicationStatus).toBe('PUBLISHED');
+      expect(item.name).toContain('시연용');
+      const urls = [
+        item.escapeLink,
+        item.escapeLinkFallbackUrl,
+        item.supportContact.url,
+        item.eduBenefit?.url,
+      ].filter((url): url is string => url !== undefined);
+      for (const url of urls) expect(new URL(url).hostname).toBe('example.com');
+    }
+  });
+
+  it('카탈로그 검증 규칙(SPEC §2)을 모두 통과하고 시드 시 검증기로도 거른다', async () => {
+    const { catalog } = setup();
+    await seedDemo();
+
+    for (const item of (await catalog.listAdminCatalogItems()).filter(
+      (entry) => entry.kind === 'GUARDED_SERVICE',
+    )) {
+      expect(validateCatalogItemInput(item, { allowedDeepLinkSchemes: [] }), item.name).toEqual([]);
+    }
+    expect(() =>
+      buildDemoSeedSql({
+        now: NOW,
+        guardedServices: [],
+        demoGuardedServices: [{ ...DEMO_GUARDED_SERVICES[0]!, escapeLink: 'http://example.com/x' }],
+      }),
+    ).toThrow(/escapeLink/);
+  });
+
+  it('해지 방식 3종·다크패턴 등급 3종·강제 채널 2종·5개 이상 분야가 섞여 있다', async () => {
+    const { catalog } = setup();
+    await seedDemo();
+
+    const guarded = (await catalog.listAdminCatalogItems()).filter(
+      (item) => item.kind === 'GUARDED_SERVICE',
+    );
+
+    expect(new Set(guarded.map((item) => item.escapePattern))).toEqual(
+      new Set(['DIRECT_LINK', 'SPA_MODAL_GUIDE', 'PC_OR_APP_FORCED']),
+    );
+    expect(new Set(guarded.map((item) => item.darkPatternLevel))).toEqual(
+      new Set(['HIGH', 'MEDIUM', 'LOW']),
+    );
+    expect(new Set(guarded.map((item) => item.forcedChannel).filter(Boolean))).toEqual(
+      new Set(['APP', 'PC_WEB']),
+    );
+    expect(new Set(guarded.map((item) => item.serviceCategory)).size).toBeGreaterThanOrEqual(5);
+    // 해지 즉시 중단 서비스는 백업 체크리스트를 보여 줄 수 있어야 한다(SPEC §2)
+    expect(
+      guarded.some(
+        (item) =>
+          item.accessRetentionPolicy === 'IMMEDIATE_TERMINATION' &&
+          (item.backupChecklist?.length ?? 0) > 0,
+      ),
+    ).toBe(true);
+  });
+
+  it('S-01·S-02 새 사용자가 8개 모두로 체험 기록을 만들고 해지 시도를 시작할 수 있다', async () => {
+    const { catalog, trialTracking } = setup();
+    await seedDemo();
+    const userId = await insertUser();
+
+    for (const item of (await catalog.listCatalog()).filter(
+      (entry) => entry.kind === 'GUARDED_SERVICE',
+    )) {
+      const record = await trialTracking.createTrialRecord({ userId, catalogItemId: item.id });
+      expect(record.status, item.name).toBe('TRACKING');
+      await trialTracking.startCancelAttempt({
+        userId,
+        trialRecordId: record.id,
+        exitReason: 'PRICE_BURDEN',
+      });
+    }
+  });
+
+  it('대안 매칭: 가상 OTT를 해지하면 같은 분야의 제휴 체험 배너가 뜬다(S-04, T62)', async () => {
+    const { analytics, catalog, trialTracking } = setup();
+    await seedDemo();
+    const from = (await catalog.listCatalog()).find((item) => item.name.includes('영상플러스'))!;
+    const userId = await insertUser();
+    const record = await trialTracking.createTrialRecord({ userId, catalogItemId: from.id });
+    const ref = { userId, trialRecordId: record.id };
+    await trialTracking.startCancelAttempt({ ...ref, exitReason: 'PRICE_BURDEN' });
+    await trialTracking.confirmCancel(ref);
+
+    const picked = await analytics.pickAlternativeMatch(ref);
+
+    expect(picked).toMatchObject({ kind: 'SPONSORED_TRIAL', serviceCategory: 'OTT' });
+    expect(picked?.name).toContain('시연용');
+  });
+
+  it('T63 가상 서비스의 이탈 분석 리포트에 분야 평균이 나온다', async () => {
+    const { analytics, catalog } = setup();
+    await seedDemo();
+    const items = await catalog.listCatalog();
+    const ott = items.find((item) => item.name.includes('영상플러스'))!;
+
+    const report = await analytics.getChurnSummary(ott.id, '2026-11');
+
+    expect(report.metrics.total).toBeGreaterThan(0);
+    expect(report.categoryAverage).not.toBeNull();
+  });
+
+  it('N5 확인 서비스와 가상 서비스를 함께 넣을 수 있고, seedKey가 겹치면 거부한다', async () => {
+    const { catalog } = setup();
+    await seedDemo({ guardedServices: [TEST_GUARDED] });
+
+    expect(
+      (await catalog.listCatalog()).filter((item) => item.kind === 'GUARDED_SERVICE'),
+    ).toHaveLength(9);
+    expect(() =>
+      buildDemoSeedSql({
+        now: NOW,
+        guardedServices: [{ ...TEST_GUARDED, seedKey: DEMO_GUARDED_SERVICES[0]!.seedKey }],
+        demoGuardedServices: DEMO_GUARDED_SERVICES,
+      }),
+    ).toThrow(/seedKey/);
+  });
+
+  it('가상 서비스의 확인일은 시드한 날(오늘 KST)이다', async () => {
+    await seedDemo();
+
+    expect(
+      await count(
+        "SELECT COUNT(*) AS n FROM catalog_items WHERE kind = 'GUARDED_SERVICE' AND last_verified_at <> '2026-12-03'",
+      ),
+    ).toBe(0);
   });
 });
