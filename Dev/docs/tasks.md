@@ -437,7 +437,7 @@
   - 배포 환경에서 발표자 계정으로 늦은 등록 알림이 실제로 오는지 수동 확인(점검 B). 실제 발송은 사용자가 직접 실행합니다.
 - **주요 파일**: `w/adapters/kakao-memo.ts`, `w/adapters/kakao-memo-recipient.ts`, `w/adapters/select-sender.ts`, `w/ports/notification-sender.ts`(`RecipientUnavailableError`). 토큰 갱신은 T05의 `m/identity/application/kakao-token.ts`를 쓴다
 
-### T35 시드·시연 데이터 — `대기` (발표용 신규)
+### T35 시드·시연 데이터 — `부분 완료 (2026-12-03 구현, 미커밋. GuardedService는 N5 확인값 입력 대기, 원격 시드는 승인 후)` (발표용 신규)
 - **근거**: implementation-plan §7.3, N5
 - **선행**: T03 (B2B 데이터는 T60 이후 보강)
 - **내용**:
@@ -446,6 +446,7 @@
   - 가상 파트너 2~3곳과 `SponsoredTrial` 3~4개(실존 회사 사칭 금지, '시연용 데이터' 표시)
   - 리포트용 체험 기록과 `ExitPoll` 응답
 - **완료 기준**: 빈 로컬 DB에 시드를 넣으면 S-01~S-05와 B2B 4종 화면을 바로 시연할 수 있습니다. 원격 DB에 넣는 것은 승인 후에 합니다.
+- **구현 메모**: `npm run seed:demo [-- --print|--remote]`(`scripts/seed-demo.mjs`). 생성기는 `scripts/seed/build-seed.ts`(Node type stripping으로 실행, `tsconfig.worker.json`에 `allowImportingTsExtensions`·`scripts/seed` 추가). 고정 ID `seed-…`와 `ON CONFLICT (키) DO NOTHING`이라 여러 번 실행해도 같고(`OR IGNORE`는 CHECK 위반을 조용히 건너뛰어 쓰지 않음, 충돌 대상을 키로 한정해 운영자가 이미 쓴 `featured_order` 같은 다른 고유 제약과 부딪치면 오류로 중단) 시연 데이터가 아닌 행은 건드리지 않는다. 시연 사용자 10명(`seed-user-NN`, 알림 끔)과 직전 달·이번 달(오늘까지) 코호트의 종료·결제 이후 상태 기록을 만든다. 진행 중(TRACKING·CANCEL_ATTEMPTED) 기록은 없다. `MISSED_BILLED`는 비종료 상태라 00:10 배치가 `BILLING_CHECK` 없는 기록마다 `PENDING` 알림을 만들므로, 시드는 그 기록마다 `SKIPPED` `BILLING_CHECK` 행(`seed-notif-…`)을 함께 넣어 배치·디스패처가 건드리지 않게 한다(2026-12-03 Antigravity 리뷰로 발견). GuardedService 입력은 `scripts/seed/guarded-services.ts`의 배열이며, 시드 실행 때 카탈로그 등록과 같은 검증기(`validateCatalogItemInput`, 타입 import만 있어 Node에서 그대로 실행)와 달력 날짜·다크패턴 점수·정수 범위 검사를 통과해야 한다(어긋나면 시드 중단). 등급은 `computeDarkPatternLevel`로 계산한다. 변경 이력(`catalog_change_logs`)은 시드하지 않는다. 테스트: `tests/seed/demo-seed.test.ts` 41건. **상태(2026-12-03)**: 시드 틀·가상 파트너 3곳/SponsoredTrial 4개·리포트용 기록·ExitPoll·FeaturedEvent 완료. 사용자 결정으로 GuardedService는 N5 기록이 비어 0개인 채 데이터 파일만 비워 뒀다. 남은 것: N5 확인값을 `scripts/seed/guarded-services.ts`에 입력(그러면 S-01~S-05 시연 가능), 원격 DB 시드는 승인 후. **주의**: ①고정 ID + `DO NOTHING`이라 이미 들어간 값은 재시드해도 바뀌지 않는다(값 수정은 관리 콘솔 T30). ②기록·응답·노출 통계는 GuardedService 항목에도 합성으로 붙는다(`seed-user-NN`의 가상 기록). 실서비스 이름에 가짜 이탈 통계가 붙는 점은 production 시드 전에 사용자가 확인한다. ③시드 사용자는 로그인할 수 없어 S-03~S-05(MISSED_BILLED 정정·환불 템플릿·브릿지)는 발표자 계정이 직접 기록을 만들어 시연한다. ④`--remote`는 스크립트에 확인 절차가 없어 승인 기록이 유일한 안전장치다(`seed:admin`과 같음). ⑤결제 이후 상태(MISSED_BILLED·BILLED_CONFIRMED)는 결제일 다음 날 00:10 KST 이후 시각으로만 만든다(배치 전인 00:00~00:09 KST에는 어제 결제일도 제외하고, 이번 달 결제일이 없으면 이번 달에는 만들지 않음). ⑥대안 매칭 배너 노출은 항목마다 다른 시연 사용자 2명에게만 줘 사용자당 7일 1회를 지킨다.
 
 ---
 
