@@ -3,7 +3,8 @@ import { DomainError } from '../../../platform/errors';
 import { newId } from '../../../platform/id';
 import type { AnalyticsDeps } from '../deps';
 import type { FeaturedEventType, FeaturedPlacement } from '../domain/featured-event';
-import { insertFeaturedEvent } from '../infra/featured-event-repo';
+import { frequencyWindowStart } from '../domain/alternative-match';
+import { hasBannerImpressionAfter, insertFeaturedEvent } from '../infra/featured-event-repo';
 
 export interface RecordFeaturedEventCommand {
   userId: string;
@@ -52,7 +53,7 @@ export async function recordFeaturedEvent(
  */
 async function assertPlacementShowsItem(
   deps: AnalyticsDeps,
-  { placement, catalogItemId }: RecordFeaturedEventCommand,
+  { placement, catalogItemId, type, userId }: RecordFeaturedEventCommand,
 ): Promise<void> {
   const reject = (message: string) =>
     new DomainError('VALIDATION_FAILED', message, { errors: [{ field: 'placement', message }] });
@@ -63,8 +64,12 @@ async function assertPlacementShowsItem(
       throw reject('피처드 슬롯에 올라 있지 않은 항목입니다');
     }
   }
-  // 대안 매칭 배너(T62)가 구현되기 전에는 노출 대상이 없다
   if (placement === 'ALTERNATIVE_MATCH_BANNER') {
-    throw reject('대안 매칭 배너는 아직 지원하지 않습니다');
+    // 배너 노출은 서버가 후보를 고를 때(`pickAlternativeMatch`) 직접 기록한다. 클릭은 그 노출이 최근 7일 안에 있을 때만 받는다
+    if (type !== 'CLICK') throw reject('대안 매칭 배너의 노출은 직접 기록할 수 없습니다');
+    const since = toUtcInstant(frequencyWindowStart(deps.clock.now()));
+    if (!(await hasBannerImpressionAfter(deps.db, userId, since, catalogItemId))) {
+      throw reject('이 사용자에게 노출된 대안 매칭 배너가 아닙니다');
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiFetch } from '../api/client';
 import type { CatalogItemPublicView } from '../catalog/api';
+import { alternativeMatchQueryKey } from '../trials/alternative-match';
 import type { FeaturedEventInput } from './featured-events';
 
 async function fetchItems(path: string) {
@@ -35,5 +36,29 @@ export function useRecordFeaturedEvent() {
         body: event,
         redirectOnUnauthorized: false,
       }),
+  });
+}
+
+/**
+ * 대안 매칭 배너 요청 (T62). 서버가 후보를 고르면서 노출도 기록하므로 같은 기록에는 한 번만 요청한다.
+ * 결과를 이 세션 동안 그대로 보관해 화면을 다시 열어도 같은 배너가 보이고, 자동으로 다시 요청하지 않는다.
+ */
+export function useAlternativeMatch(trialRecordId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: alternativeMatchQueryKey(trialRecordId),
+    enabled,
+    queryFn: async () => {
+      const body = await apiFetch<{ item: CatalogItemPublicView | null }>(
+        `/api/trials/${encodeURIComponent(trialRecordId)}/alternative-match`,
+        { method: 'POST', redirectOnUnauthorized: false },
+      );
+      return body.item;
+    },
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 }

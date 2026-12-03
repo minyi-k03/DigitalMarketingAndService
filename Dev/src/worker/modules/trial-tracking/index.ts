@@ -21,6 +21,7 @@ import {
 import { dispatchDueNotifications, type DispatchCommand } from './application/dispatch';
 import { getBridgeState } from './application/get-bridge-state';
 import { listMyTrials, type ListMyTrialsQuery } from './application/list-my-trials';
+import { listOwnedCatalogItemIds } from './infra/trial-repo';
 import { runMissedBilledBatch } from './application/missed-billed-batch';
 import {
   updateTrialRecord,
@@ -66,6 +67,8 @@ export function createTrialTrackingService(deps: TrialTrackingDeps) {
     runMissedBilledBatch: () => runMissedBilledBatch(deps),
     aggregateTrialOutcomes: (query: AggregateTrialOutcomesQuery) =>
       aggregateTrialOutcomes(deps, query),
+    /** 상태와 관계없이 사용자가 기록을 가진 카탈로그 항목 ID (VOIDED 포함, 식별 정보 없음) */
+    listTrialCatalogItemIds: (userId: string) => listOwnedCatalogItemIds(deps.db, userId),
   };
 }
 

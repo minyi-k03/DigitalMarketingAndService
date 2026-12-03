@@ -82,6 +82,15 @@ export async function findOwnedRecord(
   return row === null ? undefined : fromRow(row);
 }
 
+/** 상태와 관계없이 본인 기록이 하나라도 있는 항목 ID (중복 없음). 대안 매칭이 이미 써 본 항목을 거를 때 쓴다 */
+export async function listOwnedCatalogItemIds(db: D1Database, userId: string): Promise<string[]> {
+  const { results } = await db
+    .prepare('SELECT DISTINCT catalog_item_id FROM trial_records WHERE user_id = ?')
+    .bind(userId)
+    .all<{ catalog_item_id: string }>();
+  return results.map((row) => row.catalog_item_id);
+}
+
 export type TrialTab = 'ACTIVE' | 'PAST';
 
 const sqlList = (values: readonly string[]) => values.map((v) => `'${v}'`).join(', ');

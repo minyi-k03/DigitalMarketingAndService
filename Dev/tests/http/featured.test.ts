@@ -144,3 +144,96 @@ describe('BA FeaturedEvent API [S3][T60]', () => {
     expect(notVisible.status).toBe(404);
   });
 });
+
+describe('BA 대안 매칭 API [S33][S36][T62]', () => {
+  /** 로그인한 사용자가 방어 대상 서비스를 해지 확정까지 끝낸다 */
+  async function canceledRecord(built: Built, kakaoId: string, exitReason = 'PRICE_BURDEN') {
+    const { cookie, userId } = await loginAs(built, { kakaoId });
+    const from = await seedItem(built.catalog, 'PUBLISHED');
+    const record = await built.trialTracking.createTrialRecord({ userId, catalogItemId: from.id });
+    const ref = { userId, trialRecordId: record.id };
+    await built.trialTracking.startCancelAttempt({
+      ...ref,
+      exitReason: exitReason as 'PRICE_BURDEN',
+    });
+    await built.trialTracking.confirmCancel(ref);
+    return { cookie, ref };
+  }
+
+  beforeEach(async () => {
+    await env.DB.prepare(
+      "UPDATE catalog_items SET publication_status = 'UNPUBLISHED' WHERE kind = 'SPONSORED_TRIAL'",
+    ).run();
+  });
+
+  it('해지 확정한 본인 기록이면 200 { item }으로 공개 필드만 돌려주고 한 번만 보인다', async () => {
+    const built = buildLoginApp();
+    const alt = await sponsored(built, '대안');
+    const { cookie, ref } = await canceledRecord(built, 'k-alt-owner');
+    const path = `/api/trials/${ref.trialRecordId}/alternative-match`;
+
+    const first = await call(built, 'POST', path, cookie);
+    const text = await first.clone().text();
+    const second = await call(built, 'POST', path, cookie);
+
+    expect(first.status).toBe(200);
+    expect(((await first.json()) as { item: PublicView }).item.id).toBe(alt.id);
+    expect(text).not.toContain('escapeLink');
+    expect(text).not.toContain('ownerPartnerId');
+    expect(second.status).toBe(200);
+    expect(await second.json()).toEqual({ item: null });
+  });
+
+  it('SHORT_TERM_GOAL_MET 사유는 200 { item: null }이다', async () => {
+    const built = buildLoginApp();
+    await sponsored(built, '대안2');
+    const { cookie, ref } = await canceledRecord(built, 'k-alt-short', 'SHORT_TERM_GOAL_MET');
+
+    const res = await call(
+      built,
+      'POST',
+      `/api/trials/${ref.trialRecordId}/alternative-match`,
+      cookie,
+    );
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ item: null });
+  });
+
+  it('로그인이 없으면 401, 남의 기록이나 없는 기록은 404다', async () => {
+    const built = buildLoginApp();
+    await sponsored(built, '대안3');
+    const owner = await canceledRecord(built, 'k-alt-a');
+    const other = await loginAs(built, { kakaoId: 'k-alt-b' });
+    const path = `/api/trials/${owner.ref.trialRecordId}/alternative-match`;
+
+    const anonymous = await call(built, 'POST', path);
+    const foreign = await call(built, 'POST', path, other.cookie);
+    const missing = await call(built, 'POST', '/api/trials/nope/alternative-match', other.cookie);
+
+    expect([anonymous.status, foreign.status, missing.status]).toEqual([401, 404, 404]);
+  });
+
+  it('배너 노출 뒤 클릭은 POST /api/featured-events로 기록하고, 노출은 이 API로 기록할 수 없다', async () => {
+    const built = buildLoginApp();
+    await sponsored(built, '대안4');
+    const { cookie, ref } = await canceledRecord(built, 'k-alt-click');
+    const shown = (await (
+      await call(built, 'POST', `/api/trials/${ref.trialRecordId}/alternative-match`, cookie)
+    ).json()) as { item: PublicView };
+    const body = {
+      catalogItemId: shown.item.id,
+      placement: 'ALTERNATIVE_MATCH_BANNER',
+      type: 'CLICK',
+    };
+
+    const click = await call(built, 'POST', '/api/featured-events', cookie, body);
+    const impression = await call(built, 'POST', '/api/featured-events', cookie, {
+      ...body,
+      type: 'IMPRESSION',
+    });
+
+    expect(click.status).toBe(201);
+    expect(impression.status).toBe(400);
+  });
+});

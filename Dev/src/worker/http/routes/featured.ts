@@ -33,4 +33,13 @@ export const featuredRoutes = ({
         });
         return c.json(receipt, receipt.recorded ? 201 : 200);
       },
+    )
+    // 대안 매칭 배너 요청 (SPEC §11, T62). 후보를 고르면 서버가 배너 노출도 기록한다. 남의 기록은 404, 대상이 아니면 { item: null }
+    .post('/api/trials/:trialRecordId/alternative-match', requireSession(identity), async (c) =>
+      c.json({
+        item: await analytics.pickAlternativeMatch({
+          userId: c.get('user').userId,
+          trialRecordId: c.req.param('trialRecordId'),
+        }),
+      }),
     );

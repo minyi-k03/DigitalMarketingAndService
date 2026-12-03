@@ -427,7 +427,8 @@ export interface paths {
          *     기준 KST 하루 1회로 중복 제거하고(`recorded: false`), 클릭(CLICK)은 매번 기록한다.
          *     게시 중이 아닌 SponsoredTrial이나 GuardedService는 400, 보이지 않는 항목은 404다.
          *     placement는 실제로 그 위치에 보이는 항목만 받는다: FEATURED_SLOT은 지금 슬롯에 올라 있는 항목만,
-         *     ALTERNATIVE_MATCH_BANNER는 대안 매칭(T62) 전까지 400이다.
+         *     ALTERNATIVE_MATCH_BANNER는 클릭(CLICK)만 받고, 그 사용자에게 최근 7일 안에 노출된 항목일 때만 기록한다
+         *     (배너 노출은 `POST /api/trials/{trialRecordId}/alternative-match`가 직접 기록하므로 이 API로는 400이다).
          */
         post: {
             parameters: {
@@ -465,6 +466,59 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["ValidationFailed"];
+                401: components["responses"]["Unauthenticated"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/trials/{trialRecordId}/alternative-match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trialRecordId: components["parameters"]["TrialRecordId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 대안 매칭 배너 요청 (SPEC §11, 스토리 33·36, 발표용 D-17 T62)
+         * @description 해지를 확정(CANCELED_CONFIRMED)한 기록 화면에서 배너를 보여도 되는지 묻고, 보여 줄 후보를 받는다.
+         *     후보를 돌려주면 서버가 같은 처리에서 배너 노출(`ALTERNATIVE_MATCH_BANNER` IMPRESSION)을 기록하므로
+         *     화면은 노출 이벤트를 따로 보내지 않는다. 새로고침 등으로 다시 요청하면 최근 7일 1회 제한 때문에 `item: null`이다.
+         *     다음 중 하나라도 해당하면 `item: null`(200)이다:
+         *     해지 확정 후 24시간이 지났다 / 기록이 CANCELED_CONFIRMED가 아니다 / 이탈 사유가 SHORT_TERM_GOAL_MET이다 /
+         *     최근 7일에 배너 노출이 있다 / 같은 serviceCategory의 PUBLISHED SponsoredTrial 중 후보가 없다
+         *     (방금 해지한 항목과 사용자가 이미 기록을 가진 항목(VOIDED 포함)은 후보가 아니다).
+         *     후보가 여럿이면 이 사용자에게 가장 오래전에 노출된(한 번도 없으면 먼저) 항목이고 동률이면 무작위다.
+         *     카카오톡으로는 보내지 않는 앱 안 배너다. 클릭은 `POST /api/featured-events`로 기록한다.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    trialRecordId: components["parameters"]["TrialRecordId"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description 후보(`item`) 또는 `null` */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AlternativeMatchResult"];
+                    };
+                };
                 401: components["responses"]["Unauthenticated"];
                 404: components["responses"]["NotFound"];
             };
@@ -1832,6 +1886,9 @@ export interface components {
         FeaturedPlacement: "LOUNGE" | "FEATURED_SLOT" | "ALTERNATIVE_MATCH_BANNER";
         /** @enum {string} */
         FeaturedEventType: "IMPRESSION" | "CLICK";
+        AlternativeMatchResult: {
+            item: components["schemas"]["CatalogItemPublicView"] | null;
+        };
         FeaturedEventReceipt: {
             recorded: boolean;
         };

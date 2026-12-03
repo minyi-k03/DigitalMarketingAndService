@@ -178,6 +178,7 @@ Dev/
 - `getChurnSummary`는 TT의 공개 조회 `aggregateTrialOutcomes(filter)`가 돌려준 집계값만 씁니다. 이 조회는 기록 상태별 건수와 `ExitReason` 분포를 `GROUP BY`로 만들며, 개인 식별 정보를 포함하지 않습니다.
   - `aggregateTrialOutcomes({ catalogItemIds, month })` (T63 구현): `BillingDate`가 `month`(`YYYY-MM`, 2000~2099년만 허용하는 공용 `isKstMonth`로 검사)에 속한 기록(`VOIDED` 제외)의 `{ total, statusCounts, cancelAttempted, exitReasons }`를 돌려줍니다. 사유 분포는 `ExitPoll` 응답이 있는 모든 기록 기준이라 투표 직후 조회에 반영됩니다.
   - `getChurnSummary`는 대상 항목(Catalog `getCatalogItem`)과 같은 분야의 다른 항목(`listCatalog`)에 대해 이 조회를 두 번 부르고, 노출·클릭은 자기 소유 `featured_events`에서 월(KST) 범위로 셉니다. 분야 평균은 대상을 뺀 항목들의 건수를 합쳐 계산하며 개별 항목명·ID는 담지 않습니다. 노출은 `GET /api/admin/churn-report`(OPERATOR+)로만 나갑니다.
+- `pickAlternativeMatch({ userId, trialRecordId })` → `CatalogItemPublicView | null` (T62 구현): TT `getTrialRecord`(소유 확인)·`listTrialCatalogItemIds`(사용자 기록 항목, `VOIDED` 포함)와 Catalog `getCatalogItem`·`listLounge`만 부릅니다. `CANCELED_CONFIRMED`이고 사유가 `SHORT_TERM_GOAL_MET`이 아니며 `confirmedAt`이 24시간 안일 때만 후보를 찾고, 최근 7일에 사용자의 `ALTERNATIVE_MATCH_BANNER` 노출이 있으면 `null`입니다. 후보를 고르면 같은 처리에서 노출을 `INSERT … WHERE NOT EXISTS`(7일 안 배너 노출 없음) 한 문장으로 기록해 동시 요청에도 7일 1회가 지켜지고, 그 문장이 0행이면 `null`입니다. `recordFeaturedEvent`는 배너 위치의 `IMPRESSION`을 받지 않고, `CLICK`은 그 항목의 최근 7일 노출이 있을 때만 받습니다. HTTP는 `POST /api/trials/{id}/alternative-match`입니다.
 - `ReportGrant`, 최소 표본, CSV 내보내기는 만들지 않습니다.
 
 ### 3.3 모듈 간 원자성: statement 조립 방식 `[제안]`

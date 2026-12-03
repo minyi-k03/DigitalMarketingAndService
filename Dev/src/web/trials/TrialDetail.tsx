@@ -12,6 +12,7 @@ import { Stub } from '../ui/Stub';
 import { ticketToneClass } from '../ui/ticket-tone';
 import ticket from '../ui/ticket.module.css';
 import { canEdit } from './actions';
+import { AlternativeMatchBanner } from './AlternativeMatchBanner';
 import { useTrial, type TrialRecordView } from './api';
 import { EditDatesSheet } from './EditDatesSheet';
 import { statusBadge } from './labels';
@@ -130,6 +131,8 @@ function DetailBody({ record }: { record: TrialRecordView }) {
           ) : null
         }
       />
+
+      <AlternativeMatchBanner record={record} />
 
       <dl className={styles.facts}>
         <div>
