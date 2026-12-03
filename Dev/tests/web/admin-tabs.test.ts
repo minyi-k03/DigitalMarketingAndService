@@ -10,6 +10,7 @@ describe('관리 콘솔 상단 탭 선택 [T61][T30]', () => {
     ['/admin/catalog/33c600ba-4a12-4e3f-9d80-16f8128dfbc4', 'catalog'],
     ['/admin/partners', 'partners'],
     ['/admin/reports', 'reports'],
+    ['/admin/churn', 'churn'],
   ] as const)('%s 는 %s 탭이다', (pathname, tab) => {
     expect(adminTabOf(pathname)).toBe(tab);
   });
@@ -20,5 +21,6 @@ describe('관리 콘솔 상단 탭 선택 [T61][T30]', () => {
     // 접두사만 같은 다른 경로를 같은 탭으로 보지 않는다
     expect(adminTabOf('/administrator')).toBeNull();
     expect(adminTabOf('/admin/partnersX')).toBeNull();
+    expect(adminTabOf('/admin/churnX')).toBeNull();
   });
 });

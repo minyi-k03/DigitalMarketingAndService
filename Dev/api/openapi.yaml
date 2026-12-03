@@ -710,6 +710,37 @@ paths:
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+  /api/admin/churn-report:
+    get:
+      tags: [admin]
+      summary: 이탈 분석 리포트 (발표용 D-17, SPEC §12, T63)
+      description: |
+        항목·월을 정하면 그 달 `BillingDate` 코호트(`VOIDED` 제외)의 집계를 돌려준다. 건수와 비율만 담으며
+        `userId`·기록 ID 등 개인 식별 정보는 없다. 투표가 바로 반영되도록 캐시하지 않는다(`Cache-Control: no-store`).
+        발표용은 최소 표본·`ReportGrant`·CSV를 적용하지 않는다(정식 P2는 T50~T52).
+        보이지 않는 항목(`SUBMITTED`·`REJECTED`)은 `404`다.
+      parameters:
+        - name: catalogItemId
+          in: query
+          required: true
+          schema: { type: string }
+        - name: month
+          in: query
+          required: true
+          description: 리포트 월(KST, 2000~2099년). 해당 월에 `BillingDate`가 속한 기록이 코호트다
+          schema: { type: string, pattern: '^20\d{2}-(0[1-9]|1[0-2])$', example: '2026-12' }
+      responses:
+        '200':
+          description: OK
+          headers:
+            Cache-Control: { schema: { type: string, example: no-store } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ChurnReport' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/admin/change-logs/{changeLogId}/revert:
     parameters:
       - name: changeLogId
@@ -1007,6 +1038,63 @@ components:
       enum: [TRACKING, CANCEL_ATTEMPTED, CANCELED_CONFIRMED, KEPT, MISSED_BILLED, BILLED_CONFIRMED, VOIDED]
     TrialSource: { type: string, enum: [MANUAL_CATALOG_SELECT, SPONSORED_OUTBOUND_PROMPT] }
     UserRole: { type: string, enum: [USER, OPERATOR, ADMIN] }
+
+    # ---------- analytics (발표용 D-17, T63)
+    ChurnMetrics:
+      type: object
+      required:
+        - total
+        - cancelAttemptRate
+        - cancelConfirmedRate
+        - keptRate
+        - billedConfirmedRate
+        - missedBilledRate
+        - responseCount
+        - exitReasons
+      properties:
+        total: { type: integer, minimum: 0, description: 코호트 기록 수(`VOIDED` 제외). 비율 지표의 분모 }
+        cancelAttemptRate: { type: [number, 'null'], minimum: 0, maximum: 1, description: '`cancelAttemptedAt`이 있는 기록 비율. 분모가 0이면 null' }
+        cancelConfirmedRate: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        keptRate: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        billedConfirmedRate: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        missedBilledRate: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        responseCount: { type: integer, minimum: 0, description: '`ExitPoll` 응답 수. 사유 비율의 분모. 지금 상태와 관계없이 응답이 있는 코호트 기록을 모두 센다(`CANCEL_ATTEMPTED`·`KEPT` 등 포함, 발표용 D-17)' }
+        exitReasons:
+          type: array
+          description: 5종 사유를 항상 같은 순서로 돌려준다
+          items:
+            type: object
+            required: [reason, count, share]
+            properties:
+              reason: { $ref: '#/components/schemas/ExitReason' }
+              count: { type: integer, minimum: 0 }
+              share: { type: [number, 'null'], minimum: 0, maximum: 1 }
+    ChurnReport:
+      type: object
+      required: [catalogItemId, itemName, serviceCategory, month, metrics, categoryAverage, featured]
+      properties:
+        catalogItemId: { type: string }
+        itemName: { type: string }
+        serviceCategory: { $ref: '#/components/schemas/ServiceCategory' }
+        month: { type: string, example: '2026-12' }
+        metrics: { $ref: '#/components/schemas/ChurnMetrics' }
+        categoryAverage:
+          description: 대상 항목을 뺀 같은 분야 항목들의 기록을 합친 지표. 개별 항목명은 없다. 그 항목들에 이 달 기록이 없으면 null
+          oneOf:
+            - type: 'null'
+            - allOf:
+                - $ref: '#/components/schemas/ChurnMetrics'
+                - type: object
+                  required: [itemCount]
+                  properties:
+                    itemCount: { type: integer, minimum: 0, description: '집계 대상인 같은 분야 다른 항목 수(`PUBLISHED`·`UNPUBLISHED`). 이 달 기록이 없는 항목도 포함한다' }
+        featured:
+          type: object
+          description: 그 달(KST) `FeaturedEvent` 건수. `SponsoredTrial`만 기록되므로 방어 대상 서비스는 0이다
+          required: [impressions, clicks]
+          properties:
+            impressions: { type: integer, minimum: 0 }
+            clicks: { type: integer, minimum: 0 }
 
     # ---------- identity
     Me:

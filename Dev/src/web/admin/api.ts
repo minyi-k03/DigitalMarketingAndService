@@ -4,6 +4,7 @@ import { apiFetch } from '../api/client';
 import type { UpdateBody } from './item-form';
 import type { PublicationStatus } from './publication';
 import type { Partner } from './partner-form';
+import type { ChurnReport } from './churn';
 import type { BrokenLinkReport, ReportStatusFilter } from './reports';
 
 export type CatalogItem = components['schemas']['CatalogItem'];
@@ -128,5 +129,22 @@ export function useCreatePartner() {
     mutationFn: (body: components['schemas']['PartnerInput']) =>
       apiFetch<Partner>('/api/admin/partners', { method: 'POST', body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: PARTNERS_KEY }),
+  });
+}
+
+/**
+ * 이탈 분석 리포트 (T63). 발표 중 투표가 '다시 조회'에 바로 보이도록 캐시 없이 매번 서버에서 받는다.
+ * 항목을 고르기 전에는 요청하지 않는다.
+ */
+export function useChurnReport(catalogItemId: string | null, month: string) {
+  return useQuery({
+    queryKey: [...ADMIN_KEY, 'churn', catalogItemId, month],
+    enabled: catalogItemId !== null,
+    staleTime: 0,
+    gcTime: 0,
+    queryFn: () =>
+      apiFetch<ChurnReport>(
+        `/api/admin/churn-report?catalogItemId=${encodeURIComponent(catalogItemId ?? '')}&month=${encodeURIComponent(month)}`,
+      ),
   });
 }

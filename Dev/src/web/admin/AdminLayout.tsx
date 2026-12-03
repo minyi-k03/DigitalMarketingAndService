@@ -14,6 +14,7 @@ const TABS = [
   { tab: 'catalog', to: '/admin', label: '서비스 목록' },
   { tab: 'partners', to: '/admin/partners', label: '파트너' },
   { tab: 'reports', to: '/admin/reports', label: '경로 오류 제보' },
+  { tab: 'churn', to: '/admin/churn', label: '이탈 분석' },
 ] as const;
 
 /**

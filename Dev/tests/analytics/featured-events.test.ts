@@ -1,15 +1,13 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { createAnalyticsService } from '../../src/worker/modules/analytics';
-import { createCatalogService } from '../../src/worker/modules/catalog';
 import { seedItem } from '../support/catalog-seed';
-import { FakeClock } from '../support/fake-clock';
+import { buildTrialTracking } from '../support/trial-tracking';
 import { insertUser } from '../support/user-seed';
 
 function setup(start = '2026-12-02T01:00:00.000Z') {
-  const clock = new FakeClock(start);
-  const catalog = createCatalogService({ db: env.DB, clock });
-  const analytics = createAnalyticsService({ db: env.DB, clock, catalog });
+  const { clock, catalog, trialTracking } = buildTrialTracking(start);
+  const analytics = createAnalyticsService({ db: env.DB, clock, catalog, trialTracking });
   return { clock, catalog, analytics };
 }
 

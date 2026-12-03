@@ -10,6 +10,7 @@ import { requestLog } from './middleware/request-log';
 import { requireRole } from './middleware/role';
 import { requireSession } from './middleware/session';
 import { INTERNAL_ERROR_PROBLEM, PROBLEM_CONTENT_TYPE, toProblem } from './problem';
+import { adminChurnRoutes } from './routes/admin-churn';
 import { adminCatalogRoutes } from './routes/admin-catalog';
 import { adminFeaturedRoutes } from './routes/admin-featured';
 import { adminPartnerRoutes } from './routes/admin-partners';
@@ -42,6 +43,7 @@ export function createApp(deps: AppDeps) {
   app.route('/', authRoutes(deps));
   app.route('/', meRoutes(deps));
   app.route('/', adminCatalogRoutes(deps));
+  app.route('/', adminChurnRoutes(deps));
   app.route('/', adminPartnerRoutes(deps));
   app.route('/', adminFeaturedRoutes(deps));
   app.route('/', adminReportRoutes(deps));

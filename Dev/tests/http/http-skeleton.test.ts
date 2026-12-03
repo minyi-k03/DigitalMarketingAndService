@@ -50,7 +50,7 @@ function buildApp() {
     catalog,
     trialTracking,
     escapeBridge,
-    analytics: createAnalyticsService({ db: env.DB, clock, catalog }),
+    analytics: createAnalyticsService({ db: env.DB, clock, catalog, trialTracking }),
   });
 
   app.post(

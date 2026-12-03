@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router';
 import { AdminCatalogPage } from '../admin/AdminCatalogPage';
+import { AdminChurnPage } from '../admin/AdminChurnPage';
 import { AdminItemCreatePage, AdminItemEditPage } from '../admin/AdminItemPage';
 import { AdminLayout } from '../admin/AdminLayout';
 import { AdminPartnersPage } from '../admin/AdminPartnersPage';
@@ -45,6 +46,8 @@ export const router = createBrowserRouter([
           { path: 'partners', element: <AdminPartnersPage /> },
           { path: 'catalog/:catalogItemId', element: <AdminItemEditPage /> },
           { path: 'reports', element: <AdminReportsPage /> },
+          // 발표용 B2B(D-17, T63): 이탈 분석 리포트
+          { path: 'churn', element: <AdminChurnPage /> },
         ],
       },
       { path: '*', element: <NotFound /> },

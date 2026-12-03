@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   daysBetween,
+  isKstMonth,
   kstAt,
   kstDateOf,
   parseKstDate,
@@ -11,6 +12,24 @@ import {
 import { FakeClock } from '../support/fake-clock';
 
 const d = (s: string) => parseKstDate(s);
+
+describe('isKstMonth: 리포트 월 YYYY-MM [SPEC §12, T63]', () => {
+  it('2000~2099년의 YYYY-MM만 받는다', () => {
+    for (const month of ['2000-01', '2026-12', '2099-12']) expect(isKstMonth(month)).toBe(true);
+  });
+
+  it('Date.UTC가 1900년대로 바꾸는 0~99년과 다음 달이 다섯 자리인 9999-12는 거부한다', () => {
+    for (const month of ['0000-01', '0050-01', '0099-12', '1999-12', '2100-01', '9999-12']) {
+      expect(isKstMonth(month)).toBe(false);
+    }
+  });
+
+  it('형식이 다르면 거부한다', () => {
+    for (const month of ['2026-13', '2026-00', '2026-1', '202612', '2026-12-01', '']) {
+      expect(isKstMonth(month)).toBe(false);
+    }
+  });
+});
 
 describe('KstDate 일 단위 연산 [SPEC §4, T02]', () => {
   it.each([

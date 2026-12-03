@@ -271,3 +271,44 @@ function prepareInsert(db: D1Database, record: TrialRecord): D1PreparedStatement
       record.createdAt,
     );
 }
+
+export interface OutcomeRow {
+  status: Exclude<TrialStatus, 'VOIDED'>;
+  /** `cancel_attempted_at`이 있는 기록의 묶음인가 */
+  cancelAttempted: boolean;
+  exitReason: ExitReason | null;
+  count: number;
+}
+
+/**
+ * 이탈 집계의 원자료. `BillingDate`가 `month`(`YYYY-MM`)에 속하는 기록을 `VOIDED`를 빼고
+ * (상태, 시도 여부, 사유)별로 센다. 식별 정보는 읽지 않는다 (SPEC §12).
+ */
+export async function aggregateOutcomeRows(
+  db: D1Database,
+  catalogItemIds: string[],
+  month: string,
+): Promise<OutcomeRow[]> {
+  if (catalogItemIds.length === 0) return [];
+  const marks = catalogItemIds.map(() => '?').join(', ');
+  const { results } = await db
+    .prepare(
+      `SELECT status, cancel_attempted_at IS NOT NULL AS attempted, exit_reason, COUNT(*) AS n
+         FROM trial_records
+        WHERE catalog_item_id IN (${marks}) AND substr(billing_date, 1, 7) = ? AND status <> 'VOIDED'
+        GROUP BY status, attempted, exit_reason`,
+    )
+    .bind(...catalogItemIds, month)
+    .all<{
+      status: Exclude<TrialStatus, 'VOIDED'>;
+      attempted: number;
+      exit_reason: ExitReason | null;
+      n: number;
+    }>();
+  return results.map((row) => ({
+    status: row.status,
+    cancelAttempted: row.attempted === 1,
+    exitReason: row.exit_reason,
+    count: row.n,
+  }));
+}

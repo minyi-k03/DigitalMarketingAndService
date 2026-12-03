@@ -48,7 +48,7 @@ function buildDeps(env: Env) {
     sender,
   });
   const escapeBridge = createEscapeBridgeService({ trialTracking, catalog, db: env.DB, clock });
-  const analytics = createAnalyticsService({ db: env.DB, clock, catalog });
+  const analytics = createAnalyticsService({ db: env.DB, clock, catalog, trialTracking });
   const app: AppDeps = {
     clock,
     db: env.DB,

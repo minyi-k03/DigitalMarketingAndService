@@ -16,6 +16,7 @@ const KST_OFFSET_MS = KST_OFFSET_HOURS * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 const HHMM_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+const MONTH_PATTERN = /^20\d{2}-(0[1-9]|1[0-2])$/;
 
 function formatDate(ms: number): KstDate {
   return new Date(ms).toISOString().slice(0, 10) as KstDate;
@@ -34,6 +35,15 @@ export function parseKstDate(value: string): KstDate {
     if (formatDate(Date.UTC(y, m - 1, d)) === value) return value as KstDate;
   }
   throw new RangeError(`잘못된 KST 날짜: ${value}`);
+}
+
+/**
+ * 리포트 월 `YYYY-MM`(KST)인지 검사한다. 2000~2099년만 받는다.
+ * `Date.UTC`는 0~99년을 1900년대로 바꾸고 9999-12의 다음 달은 다섯 자리 연도라, 범위를 막지 않으면
+ * 날짜 변환에서 `RangeError`(500)가 난다.
+ */
+export function isKstMonth(value: string): boolean {
+  return MONTH_PATTERN.test(value);
 }
 
 /** 오늘(KST): UTC 현재 시각 + 9시간의 날짜 */

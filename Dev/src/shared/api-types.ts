@@ -1436,6 +1436,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/admin/churn-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 이탈 분석 리포트 (발표용 D-17, SPEC §12, T63)
+         * @description 항목·월을 정하면 그 달 `BillingDate` 코호트(`VOIDED` 제외)의 집계를 돌려준다. 건수와 비율만 담으며
+         *     `userId`·기록 ID 등 개인 식별 정보는 없다. 투표가 바로 반영되도록 캐시하지 않는다(`Cache-Control: no-store`).
+         *     발표용은 최소 표본·`ReportGrant`·CSV를 적용하지 않는다(정식 P2는 T50~T52).
+         *     보이지 않는 항목(`SUBMITTED`·`REJECTED`)은 `404`다.
+         */
+        get: {
+            parameters: {
+                query: {
+                    catalogItemId: string;
+                    /** @description 리포트 월(KST, 2000~2099년). 해당 월에 `BillingDate`가 속한 기록이 코호트다 */
+                    month: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        "Cache-Control"?: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ChurnReport"];
+                    };
+                };
+                400: components["responses"]["ValidationFailed"];
+                401: components["responses"]["Unauthenticated"];
+                403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/change-logs/{changeLogId}/revert": {
         parameters: {
             query?: never;
@@ -1831,6 +1882,42 @@ export interface components {
         TrialSource: "MANUAL_CATALOG_SELECT" | "SPONSORED_OUTBOUND_PROMPT";
         /** @enum {string} */
         UserRole: "USER" | "OPERATOR" | "ADMIN";
+        ChurnMetrics: {
+            /** @description 코호트 기록 수(`VOIDED` 제외). 비율 지표의 분모 */
+            total: number;
+            /** @description `cancelAttemptedAt`이 있는 기록 비율. 분모가 0이면 null */
+            cancelAttemptRate: number | null;
+            cancelConfirmedRate: number | null;
+            keptRate: number | null;
+            billedConfirmedRate: number | null;
+            missedBilledRate: number | null;
+            /** @description `ExitPoll` 응답 수. 사유 비율의 분모. 지금 상태와 관계없이 응답이 있는 코호트 기록을 모두 센다(`CANCEL_ATTEMPTED`·`KEPT` 등 포함, 발표용 D-17) */
+            responseCount: number;
+            /** @description 5종 사유를 항상 같은 순서로 돌려준다 */
+            exitReasons: {
+                reason: components["schemas"]["ExitReason"];
+                count: number;
+                share: number | null;
+            }[];
+        };
+        ChurnReport: {
+            catalogItemId: string;
+            itemName: string;
+            serviceCategory: components["schemas"]["ServiceCategory"];
+            /** @example 2026-12 */
+            month: string;
+            metrics: components["schemas"]["ChurnMetrics"];
+            /** @description 대상 항목을 뺀 같은 분야 항목들의 기록을 합친 지표. 개별 항목명은 없다. 그 항목들에 이 달 기록이 없으면 null */
+            categoryAverage: null | (components["schemas"]["ChurnMetrics"] & {
+                /** @description 집계 대상인 같은 분야 다른 항목 수(`PUBLISHED`·`UNPUBLISHED`). 이 달 기록이 없는 항목도 포함한다 */
+                itemCount: number;
+            });
+            /** @description 그 달(KST) `FeaturedEvent` 건수. `SponsoredTrial`만 기록되므로 방어 대상 서비스는 0이다 */
+            featured: {
+                impressions: number;
+                clicks: number;
+            };
+        };
         Me: {
             id: string;
             /** @description 카카오 프로필 닉네임 (선택 */

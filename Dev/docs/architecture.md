@@ -176,6 +176,8 @@ Dev/
 - `recordFeaturedEvent({ userId, catalogItemId, placement, type })` → `{ recorded }` (T60 구현): 대상은 `PUBLISHED` `SponsoredTrial`뿐이며 Catalog의 공개 조회 `getCatalogItem`으로 확인합니다. `IMPRESSION`은 같은 사용자·항목·위치의 KST 하루 1회로 단일 `INSERT … WHERE NOT EXISTS`로 중복 제거하고, `CLICK`은 매번 기록합니다.
 - 라운지·피처드 슬롯 조회는 `catalog_items`를 읽으므로 analytics가 아니라 Catalog의 공개 조회(`listLounge`·`listFeaturedSlots`)입니다.
 - `getChurnSummary`는 TT의 공개 조회 `aggregateTrialOutcomes(filter)`가 돌려준 집계값만 씁니다. 이 조회는 기록 상태별 건수와 `ExitReason` 분포를 `GROUP BY`로 만들며, 개인 식별 정보를 포함하지 않습니다.
+  - `aggregateTrialOutcomes({ catalogItemIds, month })` (T63 구현): `BillingDate`가 `month`(`YYYY-MM`, 2000~2099년만 허용하는 공용 `isKstMonth`로 검사)에 속한 기록(`VOIDED` 제외)의 `{ total, statusCounts, cancelAttempted, exitReasons }`를 돌려줍니다. 사유 분포는 `ExitPoll` 응답이 있는 모든 기록 기준이라 투표 직후 조회에 반영됩니다.
+  - `getChurnSummary`는 대상 항목(Catalog `getCatalogItem`)과 같은 분야의 다른 항목(`listCatalog`)에 대해 이 조회를 두 번 부르고, 노출·클릭은 자기 소유 `featured_events`에서 월(KST) 범위로 셉니다. 분야 평균은 대상을 뺀 항목들의 건수를 합쳐 계산하며 개별 항목명·ID는 담지 않습니다. 노출은 `GET /api/admin/churn-report`(OPERATOR+)로만 나갑니다.
 - `ReportGrant`, 최소 표본, CSV 내보내기는 만들지 않습니다.
 
 ### 3.3 모듈 간 원자성: statement 조립 방식 `[제안]`

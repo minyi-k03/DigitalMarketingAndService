@@ -31,7 +31,7 @@ export function buildLoginApp() {
     db: env.DB,
     clock,
   });
-  const analytics = createAnalyticsService({ db: env.DB, clock, catalog });
+  const analytics = createAnalyticsService({ db: env.DB, clock, catalog, trialTracking });
   const app = createApp({
     clock,
     db: env.DB,

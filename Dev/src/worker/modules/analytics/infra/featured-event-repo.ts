@@ -42,3 +42,21 @@ export async function insertFeaturedEvent(
     .run();
   return result.meta.changes > 0;
 }
+
+/** `[start, end)`에 기록된 항목의 노출·클릭 건수 (이탈 분석 리포트). 사용자 정보는 읽지 않는다 */
+export async function countFeaturedEvents(
+  db: D1Database,
+  catalogItemId: string,
+  range: { start: UtcInstant; end: UtcInstant },
+): Promise<{ impressions: number; clicks: number }> {
+  const row = await db
+    .prepare(
+      `SELECT COALESCE(SUM(type = 'IMPRESSION'), 0) AS impressions,
+              COALESCE(SUM(type = 'CLICK'), 0) AS clicks
+         FROM featured_events
+        WHERE catalog_item_id = ? AND occurred_at >= ? AND occurred_at < ?`,
+    )
+    .bind(catalogItemId, range.start, range.end)
+    .first<{ impressions: number; clicks: number }>();
+  return { impressions: row?.impressions ?? 0, clicks: row?.clicks ?? 0 };
+}

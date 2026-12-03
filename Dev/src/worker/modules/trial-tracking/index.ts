@@ -1,4 +1,8 @@
 import {
+  aggregateTrialOutcomes,
+  type AggregateTrialOutcomesQuery,
+} from './application/aggregate-outcomes';
+import {
   createTrialRecord,
   type CreateTrialRecordCommand,
 } from './application/create-trial-record';
@@ -36,6 +40,11 @@ export type {
   StartCancelAttemptResult,
   TrialRecordRef,
 } from './application/trial-state-commands';
+export { EXIT_REASONS } from './application/aggregate-outcomes';
+export type {
+  AggregateTrialOutcomesQuery,
+  TrialOutcomeAggregate,
+} from './application/aggregate-outcomes';
 export type { BridgeState } from './application/get-bridge-state';
 export type { ListMyTrialsQuery, MyTrialsView } from './application/list-my-trials';
 export type { TrialRecordView } from './application/to-trial-record-view';
@@ -55,6 +64,8 @@ export function createTrialTrackingService(deps: TrialTrackingDeps) {
     updateTrialRecord: (cmd: UpdateTrialRecordCommand) => updateTrialRecord(deps, cmd),
     dispatchDueNotifications: (cmd?: DispatchCommand) => dispatchDueNotifications(deps, cmd),
     runMissedBilledBatch: () => runMissedBilledBatch(deps),
+    aggregateTrialOutcomes: (query: AggregateTrialOutcomesQuery) =>
+      aggregateTrialOutcomes(deps, query),
   };
 }
 

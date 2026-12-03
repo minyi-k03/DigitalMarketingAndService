@@ -1,4 +1,4 @@
-export type AdminTab = 'catalog' | 'partners' | 'reports';
+export type AdminTab = 'catalog' | 'partners' | 'reports' | 'churn';
 
 /**
  * 현재 경로가 관리 콘솔 상단 탭 중 어느 쪽에 속하는지 정한다.
@@ -10,6 +10,6 @@ export function adminTabOf(pathname: string): AdminTab | null {
   if (segments[0] !== 'admin') return null;
   const section = segments[1];
   if (section === undefined || section === 'catalog') return 'catalog';
-  if (section === 'partners' || section === 'reports') return section;
+  if (section === 'partners' || section === 'reports' || section === 'churn') return section;
   return null;
 }
