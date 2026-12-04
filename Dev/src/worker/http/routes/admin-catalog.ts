@@ -5,6 +5,7 @@ import { serviceCategory } from '../catalog-schemas';
 import { MAX_LOGO_BYTES } from '../../modules/catalog';
 import { DomainError } from '../../platform/errors';
 import type { AppDeps } from '../deps';
+import { readBodyUpTo } from '../read-limited';
 import { validateJson, validateQuery } from '../validate';
 
 // api/openapi.yaml의 CatalogItemInput·CatalogItemPatch와 같은 모양이다.
@@ -103,14 +104,15 @@ export const adminCatalogRoutes = ({ catalog, blobs }: Pick<AppDeps, 'catalog' |
       if (!blobs) {
         throw new DomainError('SERVICE_UNAVAILABLE', '로고 저장소가 설정되지 않았습니다');
       }
-      // 선언된 크기가 이미 크면 본문을 읽기 전에 거른다. 헤더가 없거나 거짓이어도 읽은 뒤 모듈이 크기를 다시 검사한다
-      const declared = Number(c.req.header('Content-Length') ?? 0);
-      if (declared > MAX_LOGO_BYTES) {
-        throw new DomainError('VALIDATION_FAILED', '로고 파일이 올바르지 않습니다', {
+      // 선언된 크기가 이미 크면 본문을 읽기 전에 거르고, 헤더가 없거나 거짓이어도 512KB를 넘는 순간 읽기를 멈춘다.
+      // 크기·형식의 최종 검사는 catalog 모듈이 한다.
+      const tooLarge = () =>
+        new DomainError('VALIDATION_FAILED', '로고 파일이 올바르지 않습니다', {
           errors: [{ field: 'logo', message: '파일은 512KB 이하여야 합니다' }],
         });
-      }
-      const file = new Uint8Array(await c.req.arrayBuffer());
+      if (Number(c.req.header('Content-Length') ?? 0) > MAX_LOGO_BYTES) throw tooLarge();
+      const file = await readBodyUpTo(c.req.raw, MAX_LOGO_BYTES);
+      if (!file) throw tooLarge();
       return c.json(await catalog.uploadLogo(c.get('user'), c.req.param('catalogItemId'), file));
     })
     .get('/api/admin/catalog-items/:catalogItemId/change-logs', async (c) =>

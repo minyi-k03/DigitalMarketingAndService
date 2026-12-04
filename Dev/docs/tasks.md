@@ -187,10 +187,10 @@
 - **완료 기준**: 허용하지 않는 형식과 크기 초과는 400, 업로드 후 `logoUrl` 변경 이력이 남습니다.
 - **주요 파일**: `w/ports/blob-store.ts`, `w/adapters/r2-blob-store.ts`
 - **구현 메모(2026-12-04)**:
-  - 규칙: PNG·JPEG·WebP, 512KB 이하(빈 파일 거부). 형식은 확장자·Content-Type 헤더가 아니라 파일 앞부분(매직 바이트)으로 판별하며 SVG는 받지 않는다(`m/catalog/domain/logo-image.ts`).
+  - 규칙: PNG·JPEG·WebP, 512KB 이하(빈 파일 거부). 서버는 `Content-Length`가 없거나 줄여 보내도 본문을 512KB를 넘는 순간 읽기를 멈추고 400으로 거부한다(`w/http/read-limited.ts`). 형식은 확장자·Content-Type 헤더가 아니라 파일 앞부분(매직 바이트)으로 판별하며 SVG는 받지 않는다(`m/catalog/domain/logo-image.ts`).
   - 저장: 키는 `logos/{항목 id}/{무작위 id}.{png|jpg|webp}`로 업로드마다 새로 만들고 `logoUrl`은 `/` + 키다. DB 반영 뒤 이전 파일을 지우며(실패해도 업로드는 성공), 변경 이력 필드는 `logoUrl`이다. 읽은 뒤 다른 운영자가 먼저 바꿨으면 조건부 UPDATE가 0행이라 `CONFLICT`이고 방금 올린 파일을 지운다.
   - 제공: 공개 `GET /logos/{항목 id}/{파일}`(`Cache-Control: public, max-age=31536000, immutable`, 파일 이름 정규식 밖은 404). `wrangler.jsonc`의 `run_worker_first`에 `/logos/*`를 추가했다.
-  - 계약(사용자 승인): `openapi.yaml`에 위 GET 경로와 Problem 코드 `SERVICE_UNAVAILABLE`(503)·`PUT …/logo`의 404·503 응답을 추가했다. 저장소가 없는 환경(production R2 미설정)에서 쓴다.
+  - 계약(사용자 승인): `openapi.yaml`에 위 GET 경로와 Problem 코드 `SERVICE_UNAVAILABLE`(503)·`PUT …/logo`의 404·409·503 응답을 추가했다. `/logos`는 `vite.config.ts`의 PWA 폴백 제외·개발 프록시에도 둔다. 저장소가 없는 환경(production R2 미설정)에서 쓴다.
   - 화면: 관리 콘솔 서비스 수정 화면에 로고 미리보기·업로드 버튼(`AdminItemPage`의 `LogoPanel`, `src/web/admin/logo.ts`)을 추가했다. T30의 '만들지 않은 것: 로고 업로드'는 이로써 해소된다.
   - 테스트: `tests/catalog/upload-logo.test.ts`(CM 명령), `tests/http/admin-logo.test.ts`(HTTP), `tests/adapters/r2-blob-store.test.ts`(로컬 miniflare R2, `vitest.config.ts`의 `r2Buckets`), `tests/web/admin-logo.test.ts`(화면 순수 로직).
   - 남은 것(production 사용 전): Cloudflare R2 사용 설정(무료 플랜이어도 카드 등록 필요), 버킷 생성, `wrangler.jsonc` production `r2_buckets`(binding `BLOBS`) 추가와 재배포는 사용자 승인 후. 로고 되돌리기(T09 `revertCatalogChange`)를 구현할 때는 이전 파일을 지우는 현재 동작과 충돌하므로 되돌릴 로고 파일을 남기는 방식으로 바꿔야 한다.

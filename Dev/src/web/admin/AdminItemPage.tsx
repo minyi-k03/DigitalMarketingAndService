@@ -294,6 +294,7 @@ function LogoPanel({
   onChanged: (item: CatalogItem) => void;
 }) {
   const upload = useUploadLogo(item.id);
+  const fetchLatest = useFetchLatestItem(item.id);
   const fileInput = useRef<HTMLInputElement>(null);
   const [failure, setFailure] = useState<AdminFailure | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -321,16 +322,27 @@ function LogoPanel({
         onChanged(saved);
         setMessage('로고를 바꿨어요.');
       },
-      onError: (error) => setFailure(describeLogoUploadError(toApiError(error))),
+      onError: (error) => {
+        const next = describeLogoUploadError(toApiError(error));
+        setFailure(next);
+        // 다른 운영자가 먼저 로고를 바꿨으면 미리보기가 옛 로고를 가리키지 않게 최신 항목으로 갈아 끼운다
+        if (next.stale) void fetchLatest().then(onChanged, () => undefined);
+      },
     });
   }
 
   return (
-    <section className={styles.panel} aria-label="로고">
+    <section className={styles.panel} aria-label="로고" aria-busy={upload.isPending}>
       <div className={styles.headRow}>
         <div>
           {item.logoUrl ? (
-            <img src={item.logoUrl} alt={`${item.name} 로고`} width={48} height={48} />
+            <img
+              className={styles.logoPreview}
+              src={item.logoUrl}
+              alt={`${item.name} 로고`}
+              width={48}
+              height={48}
+            />
           ) : (
             <p className={sheet.note}>
               등록된 로고가 없어요. 목록에는 서비스 이름의 첫 글자가 보여요.
@@ -348,7 +360,9 @@ function LogoPanel({
         {/* 눈에 보이는 버튼이 대신 열어 주므로 키보드로도 쓸 수 있다 */}
         <input ref={fileInput} type="file" accept={LOGO_FILE_ACCEPT} hidden onChange={pick} />
       </div>
-      <p className={sheet.note}>PNG, JPEG, WebP · 512KB 이하. 올리는 즉시 저장돼요.</p>
+      <p className={sheet.note}>
+        PNG, JPEG, WebP 파일(512KB 이하)을 올릴 수 있어요. 올리는 즉시 저장돼요.
+      </p>
       <FailureNotice failure={failure} />
       {message ? (
         <p className={styles.success} role="status">

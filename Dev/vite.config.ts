@@ -61,9 +61,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        // API와 카카오 로그인·로그아웃 이동은 SPA 화면으로 가로채지 않고 Worker로 보낸다
+        // API, 카카오 로그인·로그아웃 이동, 로고 이미지는 SPA 화면으로 가로채지 않고 Worker로 보낸다
         // (wrangler.jsonc run_worker_first와 같게 유지)
-        navigateFallbackDenylist: [/^\/api\//, /^\/auth\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/auth\//, /^\/logos\//],
       },
     }),
   ],
@@ -74,7 +74,7 @@ export default defineConfig({
   server: {
     port: DEV_SERVER_PORT,
     strictPort: true,
-    // Worker가 처리하는 경로(wrangler.jsonc run_worker_first와 같게 유지): API와 카카오 로그인·로그아웃
-    proxy: { '/api': toWorker, '/auth': toWorker },
+    // Worker가 처리하는 경로(wrangler.jsonc run_worker_first와 같게 유지): API, 카카오 로그인·로그아웃, 로고 이미지
+    proxy: { '/api': toWorker, '/auth': toWorker, '/logos': toWorker },
   },
 });

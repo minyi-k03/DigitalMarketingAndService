@@ -39,7 +39,7 @@ describe('로고 업로드 실패 안내 [T11]', () => {
     expect(failure.title).toBe('로고 저장소가 아직 준비되지 않았어요');
   });
 
-  it('서버가 거절한 파일(400)은 파일 문제라고 알리고 서버 내부 문구는 쓰지 않는다', () => {
+  it('서버가 거절한 파일(400)은 파일 문제라고 알리고 서버 문구 대신 화면 문구를 쓴다', () => {
     const failure = describeLogoUploadError({
       status: 400,
       code: 'VALIDATION_FAILED',
@@ -47,7 +47,12 @@ describe('로고 업로드 실패 안내 [T11]', () => {
       errors: [{ field: 'logo', message: 'PNG, JPEG, WebP 형식만 올릴 수 있습니다' }],
     });
     expect(failure.title).toBe('이 파일은 올릴 수 없어요');
-    expect(failure.detail).toBe('PNG, JPEG, WebP 형식만 올릴 수 있습니다');
+    expect(failure.detail).toBe('PNG, JPEG, WebP 파일(512KB 이하)인지 확인해 주세요.');
+  });
+
+  it('다른 운영자가 먼저 바꿨으면(409) 화면이 최신 항목을 다시 불러오도록 stale로 알린다', () => {
+    const failure = describeLogoUploadError({ status: 409, code: 'CONFLICT', title: 'Conflict' });
+    expect(failure.stale).toBe(true);
   });
 
   it('그 밖의 실패(권한 등)는 관리 화면 공통 안내를 따른다', () => {

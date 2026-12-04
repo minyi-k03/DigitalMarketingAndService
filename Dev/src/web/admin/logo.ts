@@ -26,11 +26,11 @@ export function describeLogoUploadError(error: ApiError): AdminFailure {
     };
   }
   if (error.code === 'VALIDATION_FAILED') {
-    const reason = error.errors?.find((e) => e.field === 'logo')?.message;
+    // 서버 문구(-습니다체)는 쓰지 않는다. 화면 문구로 통일한다
     return {
       ...base,
       title: '이 파일은 올릴 수 없어요',
-      detail: reason ?? 'PNG, JPEG, WebP 파일(512KB 이하)인지 확인해 주세요.',
+      detail: 'PNG, JPEG, WebP 파일(512KB 이하)인지 확인해 주세요.',
     };
   }
   return describeAdminError(error);

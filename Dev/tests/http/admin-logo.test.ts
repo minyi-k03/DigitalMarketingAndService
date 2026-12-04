@@ -125,6 +125,38 @@ describe('IA 로고 업로드 API [T11]', () => {
     expect(blobs.keys()).toEqual([]);
   });
 
+  it('Content-Length 없이 보내는 큰 본문도 512KB를 넘는 즉시 읽기를 멈추고 400으로 거부한다', async () => {
+    const blobs = new FakeBlobStore();
+    const built = buildLoginApp({ blobs });
+    const cookie = await loginWithRole(built, 'OPERATOR');
+    const item = await createItem(built);
+    const chunk = new Uint8Array(64 * 1024);
+    chunk.set(PNG);
+    const TOTAL_CHUNKS = 200; // 12.5MB. 스트림 본문이라 Content-Length가 없다
+    let pulled = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (pulled === TOTAL_CHUNKS) return controller.close();
+        pulled += 1;
+        controller.enqueue(chunk);
+      },
+    });
+
+    const res = await built.app.request(`${ORIGIN}/api/admin/catalog-items/${item.id}/logo`, {
+      method: 'PUT',
+      headers: { Cookie: cookie, Origin: ORIGIN, 'Content-Type': 'image/png' },
+      body,
+      duplex: 'half',
+    } as RequestInit);
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      errors: [expect.objectContaining({ field: 'logo' })],
+    });
+    expect(pulled).toBeLessThan(TOTAL_CHUNKS / 2);
+    expect(blobs.keys()).toEqual([]);
+  });
+
   it('USER는 403, 세션이 없으면 401이고 아무것도 저장하지 않는다', async () => {
     const blobs = new FakeBlobStore();
     const built = buildLoginApp({ blobs });

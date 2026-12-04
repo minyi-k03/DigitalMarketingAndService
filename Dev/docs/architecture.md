@@ -27,6 +27,7 @@
 ```
 
 - 근거: SPEC §17. API와 정적 프런트엔드를 Worker 하나에서 함께 제공하고, D1과 R2, Cron Trigger를 씁니다.
+- 로고 이미지는 공개 경로 `/logos/{항목 id}/{파일}`을 Worker가 R2에서 읽어 제공합니다(T11). 정적 자산보다 먼저 Worker로 오도록 `wrangler.jsonc` `run_worker_first`와 `vite.config.ts`(PWA 폴백 제외·개발 프록시)에 `/logos`를 함께 둡니다.
 - 프런트엔드는 React + Vite SPA입니다(D-07, ADR-0008).
 - `/admin*`·`/api/admin*`에는 서버의 역할 검사와 함께 Cloudflare Access를 겁니다(§16).
 
@@ -466,6 +467,7 @@ SELECT …, 'BILLING_CHECK', 'REGULAR', r.safe_end_date, :T(today), 'PENDING'
 | 422 | `CATALOG_ITEM_NOT_PUBLISHED` | `UNPUBLISHED` 등 항목에 새 기록 생성 |
 | 422 | `TRIAL_ALREADY_ENDED` | 계산된 `BillingDate`가 오늘 이전 |
 | 422 | `BRIDGE_NOT_AVAILABLE` | 브릿지 진입이 허용되지 않는 상태. `GET /api/trials/{id}/refund-template`이 `MISSED_BILLED`·`BILLED_CONFIRMED`가 아닌 상태에서 내는 거절에도 같은 코드를 쓴다(T22, 전용 코드 없음). 화면은 `code`만으로 브릿지 문구를 고르지 않고 엔드포인트별 문구나 `detail`을 쓴다 |
+| 503 | `SERVICE_UNAVAILABLE` | 필요한 저장소가 설정되지 않은 환경(예: R2 로고 저장소가 없는 production). 로고 업로드·조회(T11)가 쓴다 |
 | 500 | `INTERNAL_ERROR` | 예상하지 못한 서버 오류. 내부 정보 없이 응답하고 오류 종류(`name`)만 로그에 남김 |
 
 ---

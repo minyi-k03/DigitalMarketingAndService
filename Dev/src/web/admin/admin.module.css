@@ -43,6 +43,13 @@
   gap: var(--space-sm);
 }
 
+.logoPreview {
+  object-fit: contain;
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-field);
+  background: var(--color-field);
+}
+
 .visuallyHidden {
   position: absolute;
   width: 1px;
