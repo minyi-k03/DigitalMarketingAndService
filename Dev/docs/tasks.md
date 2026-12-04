@@ -416,13 +416,16 @@
 - **내용**: staging D1·R2 생성, 마이그레이션 적용, Secrets 등록, Access 정책(`/admin*`, `/api/admin*`), 배포 절차 문서화
 - **승인**: 리소스 생성·마이그레이션 원격 적용·`wrangler deploy`는 각각 사용자 승인 후에 실행합니다.
 
-### T33 시나리오 테스트와 수동 점검 — `대기`
+### T33 시나리오 테스트와 수동 점검 — `완료 (시나리오 테스트 S-01~S-05 2026-12-03, 에이전트 사전 확인(로컬 agent-browser) 2026-12-03. 카카오 인앱·PWA 실기기 점검은 사용자 결정(12/4)으로 발표 범위에서 제외하고 일반 공개 전으로 이월)`
 - **근거**: Goals §3 S-01~S-05
 - **선행**: T18, T21, T27, T28
 - **내용**:
   - `tests/scenarios/S-01…S-05`(FakeClock 진행, Cron 핸들러 직접 호출)
   - 카카오 인앱 브라우저 수동 점검 목록: 로그인 복귀, 딥링크 fallback, PC 안내, PWA 설치
 - **완료 기준**: S-01~S-05 통과, 점검 목록 결과 기록 → **M8 (P0 완료)**
+- **구현 메모(2026-12-03)**: `tests/scenarios/S-01…S-05-*.test.ts`와 도우미 `scenario-app.ts`. 사용자 HTTP 경로(`app.request`)와 Cron 핸들러(`runScheduled`의 `DISPATCH_CRON`·`MISSED_BILLED_CRON`)만으로 흐름을 진행하고 `FakeClock`을 Cron 시각까지 옮긴다. 경계의 테스트 더블은 `FakeClock`·`FakeNotificationSender`·`FakeRecipientResolver`·`FakeKakaoOAuthClient`뿐이다. 알림 슬롯 상태와 ExitPoll 응답 수는 조회 명령이 없어 기존 도우미(`slotsOf`, `exitPollResponsesOf`)로 관찰한다. 시계를 세션 유효 기간(30일) 넘게 옮기는 S-03·S-04는 `relogin()`으로 다시 로그인한다. 수동 점검 목록은 `docs/t33-manual-checklist.md`다.
+- **수동 점검 결과(2026-12-03·12-04)**: 에이전트가 로컬 `wrangler dev`에서 `agent-browser`로 로그인 복귀(서버 쪽), 타인 기록 404, PC 안내 분기(PC·Android·iPhone·iPad UA), 링크 복사 실패 대체 문구, 뒤로 가기 재진입, PWA manifest·아이콘·서비스워커 비가로채기를 확인했고 결과는 체크리스트 6번에 있다.
+- **사용자 결정(12/4)**: 발표는 PC 브라우저의 사이트 라이브 데모만 하고 휴대폰으로 직접 보여주지 않으므로, 카카오 인앱 웹뷰·PWA 설치·딥링크 앱 전환의 실기기 점검(체크리스트 1-2·2-1·2-2·3-2의 인앱 동작·4-2·4-3·4-5)은 발표 범위에서 제외한다. **일반 사용자에게 공개하기 전에 실기기에서 수행한다**(결과 칸 비어 있음).
 
 ### T34 카카오 '나에게 보내기' 어댑터 — `완료 (2026-11-20. 어댑터·수신처 조회·모드 조립·모의 fetch 테스트, code-review 반영. 점검 B: production(kakao_memo)에서 소유자 계정으로 늦은 등록 알림 수신과 링크 열림을 사용자가 직접 확인)` (발표용 신규)
 - **근거**: SPEC §17 발표용 알림 채널(D-16), V-10
