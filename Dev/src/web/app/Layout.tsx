@@ -5,6 +5,7 @@ import { apiFetch } from '../api/client';
 import { buildLoginRedirect } from '../api/login-redirect';
 import { ME_QUERY_KEY, useMe } from '../api/me';
 import { BrandMark } from '../ui/BrandMark';
+import { ProfileMenu } from './ProfileMenu';
 import styles from './Layout.module.css';
 
 export function Layout() {
@@ -50,17 +51,11 @@ export function Layout() {
           </div>
           <div className={styles.actions}>
             {me.data ? (
-              <>
-                <span className={styles.nickname}>{me.data.nickname ?? '회원'}</span>
-                <button
-                  type="button"
-                  className={styles.textButton}
-                  disabled={logout.isPending}
-                  onClick={() => logout.mutate()}
-                >
-                  로그아웃
-                </button>
-              </>
+              <ProfileMenu
+                nickname={me.data.nickname}
+                loggingOut={logout.isPending}
+                onLogout={() => logout.mutate()}
+              />
             ) : me.data === null ? (
               <a
                 className={styles.textButton}

@@ -1,0 +1,91 @@
+.root {
+  position: relative;
+}
+
+/* 누르는 영역은 44px, 눈에 보이는 원은 38px */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform var(--t-press) var(--ease);
+}
+
+.trigger:active .disc {
+  transform: scale(0.94);
+}
+
+/* 그림자 없이 종이 면 + 1px 선으로 바탕과 구분한다(DESIGN-ticket) */
+.panel {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 210px;
+  padding: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-callout);
+  background: var(--color-paper);
+}
+
+.name {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-stub);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap-target);
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.chevron {
+  color: var(--color-ink-faint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .item:hover:not(:disabled) {
+    background: var(--color-stub);
+  }
+}

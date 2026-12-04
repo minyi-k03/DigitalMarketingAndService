@@ -56,11 +56,6 @@
   min-height: var(--tap-target);
 }
 
-.nickname {
-  color: var(--color-ink-soft);
-  font-size: 14px;
-}
-
 .navLink,
 .textButton {
   display: inline-flex;
@@ -121,10 +116,6 @@
   .navLink,
   .textButton {
     font-size: 14px;
-  }
-
-  .nickname {
-    display: none;
   }
 }
 
