@@ -246,6 +246,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/logos/{catalogItemId}/{file}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 카탈로그 항목 로고 이미지 (SPEC §2, T11)
+         * @description 공개 경로다. `logoUrl`이 이 경로를 가리킨다. 업로드마다 파일 이름이 새로 만들어지므로 오래 캐시한다.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    catalogItemId: string;
+                    /** @description `{무작위 id}.png|jpg|webp` */
+                    file: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/png": string;
+                        "image/jpeg": string;
+                        "image/webp": string;
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                503: components["responses"]["ServiceUnavailable"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/catalog": {
         parameters: {
             query?: never;
@@ -1286,7 +1333,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** 로고 업로드 (R2, SPEC §2) */
+        /**
+         * 로고 업로드 (R2, SPEC §2)
+         * @description PNG·JPEG·WebP, 512KB 이하. 형식은 Content-Type이 아니라 파일 앞부분으로 판별한다. 올린 로고는 GET /logos/{catalogItemId}/{file}로 제공한다
+         */
         put: {
             parameters: {
                 query?: never;
@@ -1316,6 +1366,8 @@ export interface paths {
                 400: components["responses"]["ValidationFailed"];
                 401: components["responses"]["Unauthenticated"];
                 403: components["responses"]["Forbidden"];
+                404: components["responses"]["NotFound"];
+                503: components["responses"]["ServiceUnavailable"];
             };
         };
         post?: never;
@@ -1906,7 +1958,7 @@ export interface components {
             status: number;
             detail?: string;
             /** @enum {string} */
-            code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_TRANSITION" | "DUPLICATE_ACTIVE_RECORD" | "CONFLICT" | "EXIT_POLL_REQUIRED" | "CATALOG_ITEM_NOT_PUBLISHED" | "TRIAL_ALREADY_ENDED" | "BRIDGE_NOT_AVAILABLE" | "INTERNAL_ERROR";
+            code: "VALIDATION_FAILED" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INVALID_TRANSITION" | "DUPLICATE_ACTIVE_RECORD" | "CONFLICT" | "EXIT_POLL_REQUIRED" | "CATALOG_ITEM_NOT_PUBLISHED" | "TRIAL_ALREADY_ENDED" | "BRIDGE_NOT_AVAILABLE" | "SERVICE_UNAVAILABLE" | "INTERNAL_ERROR";
             /** @description VALIDATION_FAILED일 때 필드별 오류 */
             errors?: {
                 field: string;
@@ -2280,6 +2332,15 @@ export interface components {
         };
         /** @description EXIT_POLL_REQUIRED / CATALOG_ITEM_NOT_PUBLISHED / TRIAL_ALREADY_ENDED / BRIDGE_NOT_AVAILABLE */
         Unprocessable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 필요한 저장소가 설정되지 않음 (SERVICE_UNAVAILABLE). 예) R2 로고 저장소가 없는 환경 */
+        ServiceUnavailable: {
             headers: {
                 [name: string]: unknown;
             };

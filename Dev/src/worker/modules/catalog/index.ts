@@ -8,6 +8,7 @@ import {
   type UpdateCatalogItemRequest,
 } from './application/admin';
 import { setFeaturedSlots } from './application/featured-slots';
+import { uploadLogo } from './application/logo';
 import { createPartner, listPartners } from './application/partners';
 import {
   getCatalogItem,
@@ -23,6 +24,7 @@ import type { PublicationStatus } from './domain/publication-status';
 
 export type { CatalogActor, CatalogDeps } from './deps';
 export { FEATURED_SLOT_COUNT } from './domain/featured-slots';
+export { MAX_LOGO_BYTES } from './domain/logo-image';
 export type { CatalogItem, Partner, PublicationStatus } from './infra/catalog-repo';
 export type {
   CatalogItemPublicView,
@@ -40,6 +42,8 @@ export function createCatalogService(deps: CatalogDeps) {
       createCatalogItem(deps, actor, input),
     updateCatalogItem: (actor: CatalogActor, id: string, request: UpdateCatalogItemRequest) =>
       updateCatalogItem(deps, actor, id, request),
+    uploadLogo: (actor: CatalogActor, id: string, file: Uint8Array) =>
+      uploadLogo(deps, actor, id, file),
     getAdminCatalogItem: (id: string) => getAdminCatalogItem(deps, id),
     listAdminCatalogItems: (filter?: { publicationStatus?: PublicationStatus }) =>
       listAdminCatalogItems(deps, filter),

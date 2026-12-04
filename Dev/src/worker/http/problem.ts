@@ -18,6 +18,7 @@ const PROBLEMS = {
   CATALOG_ITEM_NOT_PUBLISHED: { status: 422, title: 'Catalog item is not published' },
   TRIAL_ALREADY_ENDED: { status: 422, title: 'Trial already ended' },
   BRIDGE_NOT_AVAILABLE: { status: 422, title: 'Bridge is not available' },
+  SERVICE_UNAVAILABLE: { status: 503, title: 'Service unavailable' },
   INTERNAL_ERROR: { status: 500, title: 'Internal server error' },
 } satisfies Record<DomainErrorCode, { status: number; title: string }>;
 

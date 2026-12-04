@@ -17,6 +17,8 @@ export function toApiError(error: unknown): ApiError {
 type ApiFetchOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** JSON이 아니라 파일 바이트를 그대로 보낸다(로고 업로드). `Content-Type`은 파일의 것을 쓴다 */
+  file?: Blob;
   /** 401이면 카카오 로그인으로 이동한다. 로그인 여부만 확인하는 호출은 false로 두고 오류를 받는다 */
   redirectOnUnauthorized?: boolean;
 };
@@ -24,13 +26,17 @@ type ApiFetchOptions = {
 /** 같은 출처의 `/api`·`/auth`를 호출한다. 실패는 ApiRequestError로 던진다 (architecture §8) */
 export async function apiFetch<T>(
   path: string,
-  { method = 'GET', body, redirectOnUnauthorized = true }: ApiFetchOptions = {},
+  { method = 'GET', body, file, redirectOnUnauthorized = true }: ApiFetchOptions = {},
 ): Promise<T> {
   const res = await fetch(path, {
     method,
     credentials: 'same-origin',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: file
+      ? { 'Content-Type': file.type }
+      : body === undefined
+        ? undefined
+        : { 'Content-Type': 'application/json' },
+    body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
   });
   const result = await readApiResponse<T>(res, window.location.pathname + window.location.search);
 

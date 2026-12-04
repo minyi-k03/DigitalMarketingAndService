@@ -300,6 +300,19 @@ export function updateItemStatement(
     );
 }
 
+/**
+ * 로고 경로만 바꾸는 조건부 UPDATE (T11). 읽은 값(`from`, 없으면 null)과 같을 때만 바꿔,
+ * 그 사이 다른 운영자가 바꿨다면 0행이다. 나머지 수정 가능 컬럼은 `updateItemStatement`가 맡는다.
+ */
+export function updateLogoUrlStatement(
+  db: D1Database,
+  input: { id: string; from: string | null; logoUrl: string; nowIso: UtcInstant },
+): D1PreparedStatement {
+  return db
+    .prepare('UPDATE catalog_items SET logo_url = ?, updated_at = ? WHERE id = ? AND logo_url IS ?')
+    .bind(input.logoUrl, input.nowIso, input.id, input.from);
+}
+
 export interface ChangeLogInput {
   id: string;
   catalogItemId: string;

@@ -136,6 +136,7 @@ describe('HTTP 골격: zod 검증과 problem+json [D-06][T04]', () => {
     ['CATALOG_ITEM_NOT_PUBLISHED', 422],
     ['TRIAL_ALREADY_ENDED', 422],
     ['BRIDGE_NOT_AVAILABLE', 422],
+    ['SERVICE_UNAVAILABLE', 503],
     ['INTERNAL_ERROR', 500],
   ] satisfies [DomainErrorCode, number][])(
     'DomainError %s는 HTTP %i로 매핑된다',

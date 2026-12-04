@@ -6,7 +6,7 @@
   "assets": {
     "directory": "./dist/web",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/auth/*"],
+    "run_worker_first": ["/api/*", "/auth/*", "/logos/*"],
   },
   // 바인딩은 환경별로 상속되지 않으므로 env.production에 다시 적는다.
   // database_id는 placeholder다. 실제 D1 생성(`wrangler d1 create`)은 승인 후 T32에서 한다.
@@ -38,8 +38,8 @@
           "migrations_dir": "migrations",
         },
       ],
-      // R2는 무료 플랜 조건(카드 등록 없음)을 지키려고 첫 배포에서 뺐다. 로고 업로드가 필요한 T09 이후
-      // R2를 쓸지 정하고, 쓰기로 하면 이 자리에 r2_buckets를 다시 넣는다. 현재 코드는 BLOBS를 사용하지 않는다.
+      // R2는 무료 플랜 조건(카드 등록 없음)을 지키려고 첫 배포에서 뺐다. 로고 업로드 코드(T11)는 BLOBS가 없으면
+      // 업로드·조회가 503이다. 쓰기로 하면 버킷을 만든 뒤 이 자리에 r2_buckets(binding BLOBS)를 넣는다.
       "triggers": { "crons": ["*/10 * * * *", "10 15 * * *"] },
       // 발표용 production은 카카오 '나에게 보내기'(kakao_memo)로 발송한다 (D-16, T34, 점검 B).
       // APP_ORIGIN 도메인은 카카오 앱에 등록돼 있어야 링크 버튼이 열린다.

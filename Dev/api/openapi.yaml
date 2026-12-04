@@ -119,6 +119,25 @@ paths:
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
+  # ---------------------------------------------------------------- logos
+  /logos/{catalogItemId}/{file}:
+    get:
+      tags: [catalog]
+      summary: 카탈로그 항목 로고 이미지 (SPEC §2, T11)
+      description: 공개 경로다. `logoUrl`이 이 경로를 가리킨다. 업로드마다 파일 이름이 새로 만들어지므로 오래 캐시한다.
+      security: []
+      parameters:
+        - { name: catalogItemId, in: path, required: true, schema: { type: string } }
+        - { name: file, in: path, required: true, description: '`{무작위 id}.png|jpg|webp`', schema: { type: string } }
+      responses:
+        '200':
+          description: OK
+          content:
+            image/png: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   # ---------------------------------------------------------------- catalog
   /api/catalog:
     get:
@@ -630,6 +649,7 @@ paths:
     put:
       tags: [admin]
       summary: 로고 업로드 (R2, SPEC §2)
+      description: PNG·JPEG·WebP, 512KB 이하. 형식은 Content-Type이 아니라 파일 앞부분으로 판별한다. 올린 로고는 GET /logos/{catalogItemId}/{file}로 제공한다
       requestBody:
         required: true
         content:
@@ -645,6 +665,8 @@ paths:
         '400': { $ref: '#/components/responses/ValidationFailed' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /api/admin/catalog-items/{catalogItemId}/change-logs:
     parameters:
       - $ref: '#/components/parameters/CatalogItemId'
@@ -981,6 +1003,11 @@ components:
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
+    ServiceUnavailable:
+      description: 필요한 저장소가 설정되지 않음 (SERVICE_UNAVAILABLE). 예) R2 로고 저장소가 없는 환경
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
     InternalError:
       description: 예상하지 못한 서버 오류 (INTERNAL_ERROR). 내부 정보는 담지 않는다. 모든 엔드포인트에서 발생할 수 있다
       content:
@@ -1038,6 +1065,7 @@ components:
             - CATALOG_ITEM_NOT_PUBLISHED
             - TRIAL_ALREADY_ENDED
             - BRIDGE_NOT_AVAILABLE
+            - SERVICE_UNAVAILABLE
             - INTERNAL_ERROR
         errors:
           type: array

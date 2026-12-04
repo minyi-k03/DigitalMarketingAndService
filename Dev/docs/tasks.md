@@ -180,12 +180,20 @@
   - V-08 중 "`publicationStatus`가 두 값으로만 내려감"
 - **주요 파일**: `m/catalog/application/queries.ts`, `w/http/routes/catalog.ts`
 
-### T11 로고 업로드 (R2) — `보류(발표 범위 밖: 로고는 정적 파일로 대체)`
+### T11 로고 업로드 (R2) — `코드 완료(2026-12-04, 사용자 결정으로 코드만 구현·원격 R2 버킷과 production 바인딩은 보류: BLOBS가 없으면 업로드·조회는 503 SERVICE_UNAVAILABLE이라 production에서는 아직 쓸 수 없다)`
 - **근거**: §2 표시 필드(로고는 구독컷 저장소 `[확정]`)
 - **선행**: T09
 - **내용**: `BlobStore` 포트와 R2 어댑터. PNG·JPEG·WebP만 받고 크기를 제한합니다. 업로드 후 `logoUrl`을 갱신하고 이력을 남깁니다. 로고는 Worker 경로(`/logos/{key}`)로 제공합니다. 엔드포인트: `PUT /api/admin/catalog-items/{id}/logo`
 - **완료 기준**: 허용하지 않는 형식과 크기 초과는 400, 업로드 후 `logoUrl` 변경 이력이 남습니다.
 - **주요 파일**: `w/ports/blob-store.ts`, `w/adapters/r2-blob-store.ts`
+- **구현 메모(2026-12-04)**:
+  - 규칙: PNG·JPEG·WebP, 512KB 이하(빈 파일 거부). 형식은 확장자·Content-Type 헤더가 아니라 파일 앞부분(매직 바이트)으로 판별하며 SVG는 받지 않는다(`m/catalog/domain/logo-image.ts`).
+  - 저장: 키는 `logos/{항목 id}/{무작위 id}.{png|jpg|webp}`로 업로드마다 새로 만들고 `logoUrl`은 `/` + 키다. DB 반영 뒤 이전 파일을 지우며(실패해도 업로드는 성공), 변경 이력 필드는 `logoUrl`이다. 읽은 뒤 다른 운영자가 먼저 바꿨으면 조건부 UPDATE가 0행이라 `CONFLICT`이고 방금 올린 파일을 지운다.
+  - 제공: 공개 `GET /logos/{항목 id}/{파일}`(`Cache-Control: public, max-age=31536000, immutable`, 파일 이름 정규식 밖은 404). `wrangler.jsonc`의 `run_worker_first`에 `/logos/*`를 추가했다.
+  - 계약(사용자 승인): `openapi.yaml`에 위 GET 경로와 Problem 코드 `SERVICE_UNAVAILABLE`(503)·`PUT …/logo`의 404·503 응답을 추가했다. 저장소가 없는 환경(production R2 미설정)에서 쓴다.
+  - 화면: 관리 콘솔 서비스 수정 화면에 로고 미리보기·업로드 버튼(`AdminItemPage`의 `LogoPanel`, `src/web/admin/logo.ts`)을 추가했다. T30의 '만들지 않은 것: 로고 업로드'는 이로써 해소된다.
+  - 테스트: `tests/catalog/upload-logo.test.ts`(CM 명령), `tests/http/admin-logo.test.ts`(HTTP), `tests/adapters/r2-blob-store.test.ts`(로컬 miniflare R2, `vitest.config.ts`의 `r2Buckets`), `tests/web/admin-logo.test.ts`(화면 순수 로직).
+  - 남은 것(production 사용 전): Cloudflare R2 사용 설정(무료 플랜이어도 카드 등록 필요), 버킷 생성, `wrangler.jsonc` production `r2_buckets`(binding `BLOBS`) 추가와 재배포는 사용자 승인 후. 로고 되돌리기(T09 `revertCatalogChange`)를 구현할 때는 이전 파일을 지우는 현재 동작과 충돌하므로 되돌릴 로고 파일을 남기는 방식으로 바꿔야 한다.
 
 ### T12 다크패턴 기준표 및 운영 설정 관리 — `보류(발표 범위 밖: 기본값 사용)`
 - **근거**: §2 기준표·G4(`allowedDeepLinkSchemes`), §6 G5(`notificationSendTime`), §16 ADMIN, S39
@@ -385,7 +393,7 @@
 - **발표용 범위(사용자 결정 2026-11-27)**: 아래만 만든다. 서버·`openapi.yaml` 변경 없음.
   - `/admin`(서비스 목록, 모든 게시 상태), `/admin/catalog/new`(등록, `GUARDED_SERVICE`만. `SPONSORED_TRIAL`은 T61), `/admin/catalog/:id`(수정·게시 상태 전이·'경로를 직접 확인했어요'=`markVerified`), `/admin/reports`(경로 오류 제보 목록, `FIXED`/`REJECTED` 처리)
   - 접근: `useMe().role`이 `OPERATOR`·`ADMIN`일 때만 화면을 보이고(미로그인은 로그인으로, `USER`는 안내), 헤더에 '관리' 링크를 둔다. 권한은 서버 `/api/admin*`가 최종 검사한다.
-  - 만들지 않은 것: '진행 중 기록에도 적용' 선택(서버가 `applyBufferToActiveRecords=true`를 400으로 거부. 버퍼를 바꾸면 진행 중 기록에는 반영되지 않는다는 안내만 표시, `prepareBufferChange`와 함께 발표 뒤), 변경 이력 화면·되돌리기(T09 발표용 간소화), 로고 업로드(T11 보류), 항목 단위 일괄 `mark-fixed`(서버 엔드포인트 없음, 제보별 처리만), 역할·설정·다크패턴 기준표 화면(ADMIN, 발표 범위 밖)
+  - 만들지 않은 것: '진행 중 기록에도 적용' 선택(서버가 `applyBufferToActiveRecords=true`를 400으로 거부. 버퍼를 바꾸면 진행 중 기록에는 반영되지 않는다는 안내만 표시, `prepareBufferChange`와 함께 발표 뒤), 변경 이력 화면·되돌리기(T09 발표용 간소화), 로고 업로드(T11, 2026-12-04에 코드 구현으로 해소), 항목 단위 일괄 `mark-fixed`(서버 엔드포인트 없음, 제보별 처리만), 역할·설정·다크패턴 기준표 화면(ADMIN, 발표 범위 밖)
   - 게시 상태 전이는 서버 `canChangePublicationStatus`와 같다: `SUBMITTED → PUBLISHED/REJECTED`, `PUBLISHED → UNPUBLISHED`. 재게시 전이가 SPEC에 없어 `UNPUBLISHED`에는 버튼이 없다.
 - **주요 파일**: `src/web/admin/*`(순수 로직 `access`·`item-form`·`publication`·`reports`·`admin-error`, 데이터 `api`, 화면 `AdminLayout`·`AdminCatalogPage`·`AdminItemPage`·`ItemFields`·`AdminReportsPage`), `src/web/app/router.tsx`·`Layout.tsx`, `tests/web/admin-*.test.ts`(4파일)
 

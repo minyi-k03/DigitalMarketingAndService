@@ -1,4 +1,5 @@
 import { HttpKakaoOAuthClient } from './adapters/kakao-oauth';
+import { R2BlobStore } from './adapters/r2-blob-store';
 import { KakaoMemoRecipientResolver } from './adapters/kakao-memo-recipient';
 import { createNotificationSender } from './adapters/select-sender';
 import type { Env } from './env';
@@ -34,7 +35,9 @@ function buildDeps(env: Env) {
         ? new KakaoMemoRecipientResolver((userId) => identity.getKakaoMessageAccessToken(userId))
         : { resolve: async () => null },
   });
-  const catalog = createCatalogService({ db: env.DB, clock });
+  // production에는 R2가 아직 없어 BLOBS가 비어 있을 수 있다. 그 경우 로고 업로드·조회만 503이다 (T11)
+  const blobs = env.BLOBS ? new R2BlobStore(env.BLOBS) : undefined;
+  const catalog = createCatalogService({ db: env.DB, clock, ...(blobs && { blobs }) });
   // 만들 수 없는 모드(dealer는 T31 전, staging의 kakao_memo)는 어댑터가 없고 디스패처는 슬롯을 선점하지 않는다
   const sender = createNotificationSender(env.NOTIFICATION_MODE, logger, {
     appEnv: env.APP_ENV,
@@ -58,6 +61,7 @@ function buildDeps(env: Env) {
     trialTracking,
     escapeBridge,
     analytics,
+    ...(blobs && { blobs }),
   };
   return { app, canSend: sender !== undefined };
 }

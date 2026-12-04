@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../app-env';
 import { serviceCategory } from '../catalog-schemas';
+import { MAX_LOGO_BYTES } from '../../modules/catalog';
+import { DomainError } from '../../platform/errors';
 import type { AppDeps } from '../deps';
 import { validateJson, validateQuery } from '../validate';
 
@@ -58,7 +60,7 @@ const updateRequest = z.strictObject({
   markVerified: z.boolean().optional(),
 });
 
-export const adminCatalogRoutes = ({ catalog }: Pick<AppDeps, 'catalog'>) =>
+export const adminCatalogRoutes = ({ catalog, blobs }: Pick<AppDeps, 'catalog' | 'blobs'>) =>
   new Hono<AppEnv>()
     .get(
       '/api/admin/catalog-items',
@@ -96,6 +98,21 @@ export const adminCatalogRoutes = ({ catalog }: Pick<AppDeps, 'catalog'>) =>
           ),
         ),
     )
+    // 본문은 이미지 바이트 그대로다(JSON 아님). 형식은 catalog 모듈이 파일 내용으로 판별한다
+    .put('/api/admin/catalog-items/:catalogItemId/logo', async (c) => {
+      if (!blobs) {
+        throw new DomainError('SERVICE_UNAVAILABLE', '로고 저장소가 설정되지 않았습니다');
+      }
+      // 선언된 크기가 이미 크면 본문을 읽기 전에 거른다. 헤더가 없거나 거짓이어도 읽은 뒤 모듈이 크기를 다시 검사한다
+      const declared = Number(c.req.header('Content-Length') ?? 0);
+      if (declared > MAX_LOGO_BYTES) {
+        throw new DomainError('VALIDATION_FAILED', '로고 파일이 올바르지 않습니다', {
+          errors: [{ field: 'logo', message: '파일은 512KB 이하여야 합니다' }],
+        });
+      }
+      const file = new Uint8Array(await c.req.arrayBuffer());
+      return c.json(await catalog.uploadLogo(c.get('user'), c.req.param('catalogItemId'), file));
+    })
     .get('/api/admin/catalog-items/:catalogItemId/change-logs', async (c) =>
       c.json({ items: await catalog.listChangeLogs(c.req.param('catalogItemId')) }),
     );

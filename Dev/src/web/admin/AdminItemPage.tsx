@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiRequestError, toApiError } from '../api/client';
 import buttons from '../ui/buttons.module.css';
@@ -14,6 +14,7 @@ import {
   useFetchLatestItem,
   usePartners,
   useUpdateItem,
+  useUploadLogo,
   type CatalogItem,
 } from './api';
 import type { Partner } from './partner-form';
@@ -30,6 +31,7 @@ import {
 } from './item-form';
 import { ItemFields, type PartnersFailure } from './ItemFields';
 import { LoadErrorNotice } from './LoadErrorNotice';
+import { checkLogoFile, describeLogoUploadError, LOGO_FILE_ACCEPT } from './logo';
 import {
   canChangeOwnerPartner,
   publicationLabel,
@@ -231,6 +233,8 @@ function ItemEditor({ initial }: { initial: CatalogItem }) {
         }}
       />
 
+      <LogoPanel item={current} onChanged={setCurrent} />
+
       <form className={sheet.form} onSubmit={submit} noValidate>
         <ItemFields
           form={form}
@@ -278,6 +282,80 @@ function ItemEditor({ initial }: { initial: CatalogItem }) {
         </div>
       </form>
     </>
+  );
+}
+
+/** 로고 미리보기와 업로드 (SPEC §2, T11). 올리는 즉시 저장되며 변경 이력에 남는다 */
+function LogoPanel({
+  item,
+  onChanged,
+}: {
+  item: CatalogItem;
+  onChanged: (item: CatalogItem) => void;
+}) {
+  const upload = useUploadLogo(item.id);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [failure, setFailure] = useState<AdminFailure | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+
+  function pick(e: ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    // 같은 파일을 다시 골라도 change가 일어나도록 선택을 비운다
+    input.value = '';
+    if (!file) return;
+    setMessage(null);
+    const problem = checkLogoFile(file);
+    if (problem) {
+      setFailure({
+        title: '이 파일은 올릴 수 없어요',
+        detail: problem,
+        fieldErrors: {},
+        stale: false,
+      });
+      return;
+    }
+    setFailure(null);
+    upload.mutate(file, {
+      onSuccess: (saved) => {
+        onChanged(saved);
+        setMessage('로고를 바꿨어요.');
+      },
+      onError: (error) => setFailure(describeLogoUploadError(toApiError(error))),
+    });
+  }
+
+  return (
+    <section className={styles.panel} aria-label="로고">
+      <div className={styles.headRow}>
+        <div>
+          {item.logoUrl ? (
+            <img src={item.logoUrl} alt={`${item.name} 로고`} width={48} height={48} />
+          ) : (
+            <p className={sheet.note}>
+              등록된 로고가 없어요. 목록에는 서비스 이름의 첫 글자가 보여요.
+            </p>
+          )}
+        </div>
+        <button
+          type="button"
+          className={buttons.utility}
+          disabled={upload.isPending}
+          onClick={() => fileInput.current?.click()}
+        >
+          {upload.isPending ? '올리는 중…' : item.logoUrl ? '로고 바꾸기' : '로고 올리기'}
+        </button>
+        {/* 눈에 보이는 버튼이 대신 열어 주므로 키보드로도 쓸 수 있다 */}
+        <input ref={fileInput} type="file" accept={LOGO_FILE_ACCEPT} hidden onChange={pick} />
+      </div>
+      <p className={sheet.note}>PNG, JPEG, WebP · 512KB 이하. 올리는 즉시 저장돼요.</p>
+      <FailureNotice failure={failure} />
+      {message ? (
+        <p className={styles.success} role="status">
+          {message}
+        </p>
+      ) : null}
+    </section>
   );
 }
 

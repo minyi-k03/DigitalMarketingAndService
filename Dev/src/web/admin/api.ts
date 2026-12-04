@@ -73,6 +73,19 @@ export function useUpdateItem(catalogItemId: string) {
   });
 }
 
+/** 로고 업로드(T11). 올린 뒤 목록·카탈로그에 새 로고가 보이도록 함께 새로 불러온다 */
+export function useUploadLogo(catalogItemId: string) {
+  const refresh = useRefreshCatalog();
+  return useMutation({
+    mutationFn: (file: File) =>
+      apiFetch<CatalogItem>(`/api/admin/catalog-items/${encodeURIComponent(catalogItemId)}/logo`, {
+        method: 'PUT',
+        file,
+      }),
+    onSuccess: refresh,
+  });
+}
+
 export function useChangePublication(catalogItemId: string) {
   const refresh = useRefreshCatalog();
   return useMutation({

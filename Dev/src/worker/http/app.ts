@@ -21,6 +21,7 @@ import { bridgeRoutes } from './routes/bridge';
 import { catalogRoutes } from './routes/catalog';
 import { featuredRoutes } from './routes/featured';
 import { healthRoutes } from './routes/health';
+import { logoRoutes } from './routes/logos';
 import { meRoutes } from './routes/me';
 import { trialRoutes } from './routes/trials';
 
@@ -50,6 +51,7 @@ export function createApp(deps: AppDeps) {
   app.route('/', adminFeaturedRoutes(deps));
   app.route('/', adminReportRoutes(deps));
   app.route('/', catalogRoutes(deps));
+  app.route('/', logoRoutes(deps));
   app.route('/', featuredRoutes(deps));
   app.route('/', trialRoutes(deps));
   app.route('/', bridgeRoutes(deps));

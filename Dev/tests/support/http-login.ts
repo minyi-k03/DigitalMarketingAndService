@@ -4,6 +4,7 @@ import type { Logger } from '../../src/worker/http/logger';
 import { createAnalyticsService } from '../../src/worker/modules/analytics';
 import { createCatalogService } from '../../src/worker/modules/catalog';
 import { createEscapeBridgeService } from '../../src/worker/modules/escape-bridge';
+import type { BlobStore } from '../../src/worker/ports/blob-store';
 import { createTrialTrackingService } from '../../src/worker/modules/trial-tracking';
 import { FakeClock } from './fake-clock';
 import { FakeNotificationSender } from './fake-notification-sender';
@@ -13,10 +14,10 @@ export const ORIGIN = 'http://localhost';
 export const silentLogger: Logger = { info: () => {}, error: () => {} };
 
 /** 가짜 카카오와 실제 D1로 조립한 앱. 로그인 헬퍼와 함께 쓴다 */
-export function buildLoginApp() {
+export function buildLoginApp({ blobs }: { blobs?: BlobStore } = {}) {
   const clock = new FakeClock('2026-11-02T01:00:00.000Z');
   const { identity, kakao, recipients } = buildIdentity(clock);
-  const catalog = createCatalogService({ db: env.DB, clock });
+  const catalog = createCatalogService({ db: env.DB, clock, ...(blobs && { blobs }) });
   const sender = new FakeNotificationSender();
   const trialTracking = createTrialTrackingService({
     db: env.DB,
@@ -41,6 +42,7 @@ export function buildLoginApp() {
     trialTracking,
     escapeBridge,
     analytics,
+    ...(blobs && { blobs }),
   });
   return {
     app,
