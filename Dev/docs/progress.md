@@ -17,8 +17,7 @@
 2. **N5 해지 경로 검증(비코드)**: 직접 확인이 끝나지 않아 발표는 가상 서비스 8개로 시연한다(2026-12-03 사용자 결정). N5 실서비스 입력은 발표 뒤로 이월했고 기록표는 `n5-cancel-path-verification.md`, 웹 검색 초안은 `n5-web-draft.md`다. 확인한 서비스가 생기면 `scripts/seed/guarded-services.ts`에 옮기고 `npm test`(`tests/seed`)로 검증한다.
 3. **N8 잔여(조건부)**: 시연 계정이 앱 소유자와 다를 때만 카카오 콘솔 "멤버"에 그 계정을 추가한다(검수 전 앱은 멤버만 `talk_message` 수신 가능, `implementation-plan.md` §7.8). 소유자 계정으로 시연하면 불필요하다.
 4. **최초 ADMIN 시드·Cloudflare Access(선택)**: `npm run seed:admin -- <카카오 회원번호> --remote`는 production이므로 승인 후에만 한다(앱 소유자 계정의 `users` 행은 role `USER`로 이미 있다). Access는 짧은 시간에 적용할 수 있을 때만 쓴다(T32).
-5. **디자인 잔여**: PWA 아이콘·favicon·logo-mark 색.
-6. **일반 공개 전**: 가상 시연 데이터 제거(`deploy.md` §5-1), T24 회원 탈퇴·T29 설정 화면 구현, T33 실기기 점검, 정적 자산(HTML)에도 보안 헤더·CSP 적용 검토(Workers Assets는 Worker를 거치지 않아 현재는 `/api`·`/auth` 응답에만 헤더가 붙는다).
+5. **일반 공개 전**: 가상 시연 데이터 제거(`deploy.md` §5-1), T24 회원 탈퇴·T29 설정 화면 구현, T33 실기기 점검, 정적 자산(HTML)에도 보안 헤더·CSP 적용 검토(Workers Assets는 Worker를 거치지 않아 현재는 `/api`·`/auth` 응답에만 헤더가 붙는다).
 
 미결·보류 사항
 - 401 `loginUrl`의 returnTo 문제는 해결했다(2026-11-05): 서버·`openapi.yaml`은 그대로 두고 SPA의 `buildLoginRedirect`가 returnTo를 현재 화면 경로로 바꾼다(`src/web/api/login-redirect.ts`).
@@ -87,6 +86,8 @@
 | 2026-11-05 | `npm run verify` | 통과 (test 16파일 268건, `vite build`, `wrangler deploy --dry-run --env production`). T07~T10 반영 뒤 상태. 출력 끝부분만 확인해 lint·typecheck 단계의 출력은 직접 보지 못했고, 뒤 단계(build)까지 실행된 것으로 통과를 판단했다 |
 
 ## 세션 로그
+
+- 2026-12-04 · Claude Code(Sonnet 5.5) · **디자인 잔여 해소(미커밋)**: `logo-mark.svg`·`favicon.svg`·PWA 아이콘 4종(192·512·maskable·apple-touch)을 DESIGN-ticket 색(먹색 `#1d2129` 바탕·마커 `#ffe55a` 스텁·절취선 `#b9bfc9`)으로 교체하고, manifest `background_color`·`theme_color`를 `#edeff3`으로 통일. PNG는 `sharp` 일회성 스크립트로 favicon 모양에서 다시 만들었다(스크립트는 저장소에 두지 않음).
 
 - 2026-10-28 · Claude Code · T01~T04 완료(스캐폴드, shared kernel, 마이그레이션 0001, HTTP 골격), ADR-0008 갱신. 모두 미커밋. 다음: T08(N8 무관) 또는 N8 후 T05.
 - 2026-10-28 · Claude Code · T05 완료(모의 검증): Identity 모듈, 카카오 OAuth 포트·어댑터, 세션·로그인 라우트. 실제 카카오 로그인은 N8(앱 등록)과 비밀값 설정 후 확인. 미커밋. 다음: T08 또는 T06·T07.
