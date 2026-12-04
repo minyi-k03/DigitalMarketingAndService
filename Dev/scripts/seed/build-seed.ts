@@ -261,6 +261,17 @@ function catalogItemStatement(item: CatalogFields, extras: CatalogRowExtras): st
   });
 }
 
+/**
+ * 이미 들어간 시드 행은 INSERT가 건드리지 않으므로, 로고가 비어 있는 행만 채운다(운영자가 바꾼 로고는 덮어쓰지 않는다).
+ * 로고 기능(T11) 이전에 시드한 DB에서 다시 실행해도 로고가 붙는다.
+ */
+function fillLogoStatements(id: string, logoUrl: string | null): string[] {
+  if (logoUrl === null) return [];
+  return [
+    `UPDATE catalog_items SET logo_url = ${literal(logoUrl)} WHERE id = ${literal(id)} AND logo_url IS NULL`,
+  ];
+}
+
 function partnerAndUserStatements(now: string): string[] {
   const partners = DEMO_PARTNERS.map((partner) =>
     insert('partners', {
@@ -313,6 +324,7 @@ function catalogStatements(
         featuredOrder: null,
         now,
       }),
+      ...fillLogoStatements(id, service.logoUrl ?? null),
     );
   }
 
@@ -329,7 +341,7 @@ function catalogStatements(
       catalogItemStatement(trial, {
         id,
         kind: 'SPONSORED_TRIAL',
-        logoUrl: null,
+        logoUrl: trial.logoUrl ?? null,
         signupUrl: trial.signupUrl,
         ownerPartnerId: trial.ownerPartnerId,
         lastVerifiedAt: today,
@@ -337,6 +349,7 @@ function catalogStatements(
         featuredOrder: trial.featuredOrder ?? null,
         now,
       }),
+      ...fillLogoStatements(id, trial.logoUrl ?? null),
     );
   });
   return { items, statements };

@@ -31,6 +31,8 @@ export interface DemoPartner {
 /** 가상 SponsoredTrial. `publishedDaysAgo`는 라운지 정렬(최근 게시 순)에, `featuredOrder`는 슬롯 순서에 쓴다 */
 export type DemoSponsoredTrial = Omit<CatalogItemInput, 'kind'> & {
   seedKey: string;
+  /** 정적 로고 경로(`src/web/public` 아래). 시드는 로고가 비어 있는 행만 채운다 */
+  logoUrl?: string;
   ownerPartnerId: string;
   signupUrl: string;
   publishedDaysAgo: number;

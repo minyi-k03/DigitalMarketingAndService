@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { buildDemoSeedSql, type SeedOptions } from '../../scripts/seed/build-seed.ts';
@@ -621,5 +622,65 @@ describe('T35 시연 시드: 가상 GuardedService 8개(발표용 목업, N5 대
         "SELECT COUNT(*) AS n FROM catalog_items WHERE kind = 'GUARDED_SERVICE' AND last_verified_at <> '2026-12-03'",
       ),
     ).toBe(0);
+  });
+});
+
+
+// 서비스 로고는 R2 없이 정적 파일(`src/web/public/service-logos/`)로 둔다. 파일 시스템 대신 Vite로 내용을 읽는다
+const LOGO_FILES = import.meta.glob('../../src/web/public/service-logos/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+const logoFileOf = (logoUrl: string) => LOGO_FILES[`../../src/web/public${logoUrl}`];
+
+describe('T35 시연 시드: 서비스 로고(정적 파일)', () => {
+  const seedDemo = () => applySeed({ demoGuardedServices: DEMO_GUARDED_SERVICES });
+
+  it('시드한 12개 항목 모두 /service-logos/{seedKey}.svg 로고를 갖고 파일이 실제로 있다', async () => {
+    await seedDemo();
+
+    const { results } = await env.DB.prepare(
+      "SELECT id, logo_url FROM catalog_items WHERE id LIKE 'seed-item-%' ORDER BY id",
+    ).all<{ id: string; logo_url: string | null }>();
+
+    expect(results).toHaveLength(12);
+    for (const row of results) {
+      const seedKey = row.id.replace('seed-item-', '');
+      expect(row.logo_url, row.id).toBe(`/service-logos/${seedKey}.svg`);
+      expect(logoFileOf(row.logo_url ?? ''), row.id).toContain('<svg');
+    }
+  });
+
+  it('로고 파일은 가벼운 SVG이고 스크립트·외부 주소·이미지 참조를 담지 않는다', () => {
+    const files = Object.entries(LOGO_FILES);
+
+    expect(files).toHaveLength(12);
+    for (const [path, svg] of files) {
+      expect(svg.length, path).toBeLessThan(4096);
+      expect(svg, path).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+      expect(svg, path).not.toMatch(/<script|<image|<foreignObject|href=|javascript:|\bon[a-z]+=/i);
+    }
+  });
+
+  it('로고 없이 이미 들어간 시드 행은 재시드로 채우고, 운영자가 바꾼 로고는 덮어쓰지 않는다', async () => {
+    await seedDemo();
+    await env.DB.prepare(
+      "UPDATE catalog_items SET logo_url = NULL WHERE id = 'seed-item-demo-music'",
+    ).run();
+    await env.DB.prepare(
+      "UPDATE catalog_items SET logo_url = '/logos/custom/own.png' WHERE id = 'seed-item-demo-ai'",
+    ).run();
+
+    await seedDemo();
+
+    const logo = async (id: string) =>
+      (
+        await env.DB.prepare('SELECT logo_url FROM catalog_items WHERE id = ?')
+          .bind(id)
+          .first<{ logo_url: string | null }>()
+      )?.logo_url;
+    expect(await logo('seed-item-demo-music')).toBe('/service-logos/demo-music.svg');
+    expect(await logo('seed-item-demo-ai')).toBe('/logos/custom/own.png');
   });
 });

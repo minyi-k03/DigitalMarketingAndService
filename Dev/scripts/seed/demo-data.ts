@@ -24,6 +24,7 @@ export const DEMO_SPONSORED_TRIALS: readonly DemoSponsoredTrial[] = [
   {
     ...BASE,
     seedKey: 'sponsored-streaming',
+    logoUrl: '/service-logos/sponsored-streaming.svg',
     name: '[시연용] 달빛 영상 스트리밍',
     ownerPartnerId: 'seed-partner-1',
     signupUrl: 'https://example.com/demo/signup/streaming',
@@ -39,6 +40,7 @@ export const DEMO_SPONSORED_TRIALS: readonly DemoSponsoredTrial[] = [
   {
     ...BASE,
     seedKey: 'sponsored-english',
+    logoUrl: '/service-logos/sponsored-english.svg',
     name: '[시연용] 새싹 영어회화',
     ownerPartnerId: 'seed-partner-2',
     signupUrl: 'https://example.com/demo/signup/english',
@@ -55,6 +57,7 @@ export const DEMO_SPONSORED_TRIALS: readonly DemoSponsoredTrial[] = [
   {
     ...BASE,
     seedKey: 'sponsored-lunchbox',
+    logoUrl: '/service-logos/sponsored-lunchbox.svg',
     name: '[시연용] 한입 도시락 구독',
     ownerPartnerId: 'seed-partner-3',
     signupUrl: 'https://example.com/demo/signup/lunchbox',
@@ -71,6 +74,7 @@ export const DEMO_SPONSORED_TRIALS: readonly DemoSponsoredTrial[] = [
   {
     ...BASE,
     seedKey: 'sponsored-music',
+    logoUrl: '/service-logos/sponsored-music.svg',
     name: '[시연용] 달빛 음악 라이브러리',
     ownerPartnerId: 'seed-partner-1',
     signupUrl: 'https://example.com/demo/signup/music',
@@ -94,6 +98,7 @@ export const DEMO_SPONSORED_TRIALS: readonly DemoSponsoredTrial[] = [
 export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   {
     seedKey: 'demo-streaming',
+    logoUrl: '/service-logos/demo-streaming.svg',
     name: '[시연용] 가상 영상플러스',
     serviceCategory: 'OTT',
     monthlyPrice: 13900,
@@ -108,6 +113,7 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   },
   {
     seedKey: 'demo-music',
+    logoUrl: '/service-logos/demo-music.svg',
     name: '[시연용] 가상 뮤직패스',
     serviceCategory: 'OTT',
     monthlyPrice: 8900,
@@ -126,6 +132,7 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   },
   {
     seedKey: 'demo-ai',
+    logoUrl: '/service-logos/demo-ai.svg',
     name: '[시연용] 가상 AI어시스트',
     serviceCategory: 'AI',
     monthlyPrice: 29000,
@@ -141,6 +148,7 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   },
   {
     seedKey: 'demo-cloud',
+    logoUrl: '/service-logos/demo-cloud.svg',
     name: '[시연용] 가상 클라우드박스',
     serviceCategory: 'CLOUD',
     monthlyPrice: 11900,
@@ -161,6 +169,7 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   },
   {
     seedKey: 'demo-language',
+    logoUrl: '/service-logos/demo-language.svg',
     name: '[시연용] 가상 어학클럽',
     serviceCategory: 'LEARNING',
     monthlyPrice: 15900,
@@ -177,6 +186,7 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   },
   {
     seedKey: 'demo-delivery',
+    logoUrl: '/service-logos/demo-delivery.svg',
     name: '[시연용] 가상 배달패스',
     serviceCategory: 'DELIVERY',
     monthlyPrice: 4900,
@@ -195,6 +205,7 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   },
   {
     seedKey: 'demo-office',
+    logoUrl: '/service-logos/demo-office.svg',
     name: '[시연용] 가상 오피스툴',
     serviceCategory: 'BIGTECH',
     monthlyPrice: 9900,
@@ -213,6 +224,7 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
   },
   {
     seedKey: 'demo-shopping',
+    logoUrl: '/service-logos/demo-shopping.svg',
     name: '[시연용] 가상 쇼핑멤버십',
     serviceCategory: 'ETC',
     monthlyPrice: 4900,
