@@ -6,15 +6,21 @@ import { categoryLabel, retentionText } from './labels';
 import { DifficultyBadge, Logo, won } from './parts';
 import styles from './CatalogPage.module.css';
 
-/** 카탈로그·라운지가 함께 쓰는 서비스 카드. `onOpen`은 카드를 눌렀을 때(이동 직전) 호출한다 */
+/**
+ * 카탈로그·라운지·대학생 혜택이 함께 쓰는 서비스 카드. `onOpen`은 카드를 눌렀을 때(이동 직전) 호출한다.
+ * `showEduBenefit`을 켜면(대학생 혜택 탭) 체험 정보 대신 학생 혜택 설명을 보여 준다.
+ */
 export function CatalogCard({
   item,
   onOpen,
+  showEduBenefit = false,
 }: {
   item: CatalogItemPublicView;
   onOpen?: () => void;
+  showEduBenefit?: boolean;
 }) {
   const stopped = item.publicationStatus === 'UNPUBLISHED';
+  const benefit = showEduBenefit ? item.eduBenefit : undefined;
   return (
     <Link
       to={`/catalog/${encodeURIComponent(item.id)}`}
@@ -37,6 +43,8 @@ export function CatalogCard({
         </div>
         {stopped ? (
           <p className={styles.note}>새로 추적할 수 없어요</p>
+        ) : benefit ? (
+          <p className={styles.benefit}>{benefit.description}</p>
         ) : (
           <div className={styles.facts}>
             <DifficultyBadge level={item.darkPatternLevel} />
@@ -46,6 +54,8 @@ export function CatalogCard({
       </div>
       {stopped ? (
         <Stub label="게시 중단" numeral={false} />
+      ) : benefit ? (
+        <Stub label="학생 혜택" numeral={false} />
       ) : (
         <Stub label={String(item.defaultTrialDays)} unit="일" numeral caption="무료체험" />
       )}

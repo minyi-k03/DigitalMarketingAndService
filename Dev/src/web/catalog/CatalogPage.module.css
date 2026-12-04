@@ -150,7 +150,7 @@
 .tab {
   flex: none;
   min-height: var(--tap-target);
-  /* 좌우 4px는 CatalogPage.tsx의 TAB_PADDING과 같다 */
+  /* 좌우 4px는 CategoryTabs.tsx의 TAB_PADDING과 같다 */
   padding: 8px 4px 10px;
   border: 0;
   background: none;
@@ -260,6 +260,18 @@
 .note {
   color: var(--color-ink-soft);
   font-size: 13.5px;
+}
+
+/* 대학생 혜택 탭의 카드: 혜택 설명은 두 줄까지만 보이고 자세한 내용은 상세에서 본다 */
+.benefit {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .skeleton {

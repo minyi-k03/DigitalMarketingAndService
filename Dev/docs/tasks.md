@@ -5,7 +5,7 @@
 > **발표용 범위** ([implementation-plan.md §7](implementation-plan.md#7-발표용-범위와-일정-2026-12-09-발표))
 > - `대기 (발표용 간소화)` 표시가 있는 TASK는 §7.2에 적은 범위만 구현합니다.
 > - `보류` TASK는 발표 뒤에 진행합니다.
-> - 발표용 신규 TASK는 T34·T35·T60~T63입니다.
+> - 발표용 신규 TASK는 T34·T35·T60~T64입니다.
 
 ## 읽는 법
 
@@ -477,6 +477,7 @@
 | T61 | 파트너 대리 제출·검수 콘솔(T30 폼 재사용, `SUBMITTED → PUBLISHED/REJECTED`, 파트너 최소 등록) | T30 | CM 게시 상태 전이, `SPONSORED_TRIAL`의 `ownerPartnerId`·`signupUrl` 필수 | `완료 (2026-11-27 구현·커밋 e62279a. 사용자 승인으로 서버 `GET/POST /api/admin/partners`·`openapi.yaml` 추가. 같은 날 agent-browser로 브라우저 점검 통과: 파트너 등록 → 체험 제출 → 검수 대기 필터 → 게시/반려, 360px, 일반 계정 차단, 파트너 조회 실패 안내. 2026-12-04 결정: 소유 파트너 변경은 SUBMITTED까지만, 회사명 중복 허용)` |
 | T62 | 대안 매칭 배너(트리거·사유 필터·후보 선정·7일 1회, 앱 안 배너만) | T14, T60 | BA "`AlternativeMatch`" 전 항목 | `완료 (2026-12-03 구현·커밋 0458719. 사용자 승인으로 openapi 1건 추가: POST /api/trials/{trialRecordId}/alternative-match → { item: CatalogItemPublicView \| null }. 사용자 결정 2건: (1) 후보를 고를 때 서버가 ALTERNATIVE_MATCH_BANNER IMPRESSION을 함께 기록(새로고침하면 7일 1회 제한으로 다시 안 보임), (2) '직후'는 확정 후 24시간 이내. analytics에 pickAlternativeMatch, TT에 listTrialCatalogItemIds(VOIDED 포함 사용자 기록 항목 ID), recordFeaturedEvent의 배너 위치는 CLICK만 받고 그 항목의 최근 7일 노출이 있을 때만 기록, 화면은 TrialDetail의 AlternativeMatchBanner(닫기 가능, 클릭은 CLICK 기록). 7일 1회는 단일 INSERT … WHERE NOT EXISTS로 동시 요청에도 지킴. 후보 선정은 사용자별 항목의 마지막 노출(어느 위치든)이 가장 오래된 순, 동률은 주입된 난수. 2026-12-03 Antigravity 리뷰 반영: 닫기 버튼을 buttons.link로 교체, 닫으면 결과 캐시를 null로 바꿔 같은 화면에 돌아와도 다시 안 보임, 서버 트리거에 음수 경과(확정 시각이 미래) 거부 추가(웹은 기기 시계 오차 때문에 하한 없음), 동률 난수 테스트를 같은 후보 쌍으로 수정. 배너는 TrialDetail 전용이다: '내 체험' 목록에서 해지를 확정하면 배너가 바로 뜨지 않고, 24시간 안에 상세를 열면 보인다(발표용 범위, 지연 시 축소 대상이라 목록 연결은 넣지 않음). 남은 것: 브라우저 재점검(닫기 버튼 모양·닫은 뒤 뒤로가기, 360px·PC), 시연 데이터는 T35)` |
 | T63 | 이탈 분석 리포트 화면(`ExitReason` 분포, 해지 시도율·확정률, 유지·결제 비율, 분야 평균, 노출·클릭 수). TT 공개 집계 조회만 사용 | T14, T60 | `VOIDED` 제외, 응답에 `userId` 등 식별 정보 없음, 새 투표가 다시 조회했을 때 반영 | `완료 (2026-12-02 구현, 2026-12-03 Antigravity 리뷰 반영·커밋. 사용자 승인으로 openapi 1건 추가: GET /api/admin/churn-report?catalogItemId=&month=YYYY-MM (OPERATOR+, 사용자 결정: 관리 콘솔 전용). TT에 aggregateTrialOutcomes, analytics에 getChurnSummary, 화면 /admin/churn(새 탭 '이탈 분석'). 정의: 코호트=BillingDate가 그 달인 기록(VOIDED 제외), 사유 분포=ExitPoll 응답이 있는 모든 기록(투표 즉시 반영), 분야 평균=대상 항목을 뺀 같은 분야 항목들의 합산 비율(itemCount는 이 달 기록 없는 항목 포함), 최소 표본 미적용(D-17). 이 정의는 2026-12-03 사용자 확정(사유 분포의 SPEC §12 대비 확장 포함). 월은 2000~2099년만 허용. 브라우저 점검 통과(PC·360px, 다시 조회 반영, 제휴 체험 노출·클릭, 기록 없는 달). 남은 것: 시연용 데이터는 T35)` |
+| T64 | 대학생 혜택 탭(`/student`): 상단 메뉴에 '대학생 혜택'을 두고 `eduBenefit`이 등록된 카탈로그 항목만 분야별로 모아 보여 준다(게시 중단은 뒤로, D-13). 카드는 학생 혜택 설명을 보여 주고 상세로 이동한다 | T10, T26 | V-03 보강(SPEC 스토리 5), `studentBenefitItems` 필터 테스트 | `완료 (2026-12-04 구현, 사용자 요청·A안 승인. 웹만 변경: 서버·`openapi.yaml`·D1 스키마·SPEC 문구 변경 없음. 새 `src/web/student/`(benefits.ts·StudentPage.tsx), 분야 탭은 `catalog/CategoryTabs.tsx`로 분리해 카탈로그와 공유, `CatalogCard`에 `showEduBenefit` 옵션, 360px에서 메뉴 줄바꿈 허용. 시연 데이터는 가상 서비스 4개에 학생 혜택(시연용·example.com). 한계: 체험이 없는 독립 혜택 항목과 혜택 기간 추적은 범위 밖(정식 단계 B·C안, SPEC 개정 필요). 원격 시드는 아직 실행하지 않음(승인 대기). 남은 것: 배포, 브라우저 교차 점검)` |
 
 ---
 

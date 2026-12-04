@@ -144,6 +144,10 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
     escapeLink: 'https://example.com/demo/guarded/ai/cancel',
     accessRetentionPolicy: 'IMMEDIATE_TERMINATION',
     backupChecklist: ['대화 기록을 내보내기로 저장한다', '저장해 둔 프롬프트를 따로 복사한다'],
+    eduBenefit: {
+      description: '학교 웹메일(@ac.kr)로 재학생 인증하면 첫 1년 무료(시연용 안내)',
+      url: 'https://example.com/demo/student/ai',
+    },
     supportContact: { url: 'https://example.com/demo/support' },
   },
   {
@@ -165,6 +169,10 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
     escapeLink: 'https://example.com/demo/guarded/cloud/cancel',
     accessRetentionPolicy: 'IMMEDIATE_TERMINATION',
     backupChecklist: ['파일 전체를 내려받는다', '공유 링크 목록을 저장해 둔다'],
+    eduBenefit: {
+      description: '재학생 인증 시 저장 용량을 2배로 늘려 준다(시연용 안내)',
+      url: 'https://example.com/demo/student/cloud',
+    },
     supportContact: { email: 'demo-support@example.com' },
   },
   {
@@ -182,6 +190,10 @@ export const DEMO_GUARDED_SERVICES: readonly DemoGuardedService[] = [
     escapeLink: 'https://example.com/demo/guarded/language/cancel',
     escapeLinkFallbackUrl: 'https://example.com/demo/app-store/language',
     accessRetentionPolicy: 'RETAIN_UNTIL_END',
+    eduBenefit: {
+      description: '재학생 인증 시 학생 요금제로 매달 30% 할인(시연용 안내)',
+      url: 'https://example.com/demo/student/language',
+    },
     supportContact: { url: 'https://example.com/demo/support' },
   },
   {

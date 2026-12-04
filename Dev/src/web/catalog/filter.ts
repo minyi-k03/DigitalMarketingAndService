@@ -5,6 +5,22 @@ type PublicView = components['schemas']['CatalogItemPublicView'];
 export type ServiceCategory = PublicView['serviceCategory'];
 export type CategoryFilter = ServiceCategory | 'ALL';
 
+/** 분야 탭에 보여 주는 분야 순서 ('전체'는 포함하지 않는다) */
+export const CATEGORIES: readonly ServiceCategory[] = [
+  'BIGTECH',
+  'AI',
+  'DELIVERY',
+  'OTT',
+  'CLOUD',
+  'LEARNING',
+  'ETC',
+];
+
+/** 주소의 `category` 값을 필터로 바꾼다. 없거나 모르는 값은 '전체' */
+export function readCategory(value: string | null): CategoryFilter {
+  return CATEGORIES.find((c) => c === value) ?? 'ALL';
+}
+
 /** 목록 필터가 읽는 필드만 좁혀 둔다. 화면은 `CatalogItemPublicView` 전체를 넘긴다 */
 export type CatalogListItem = Pick<
   PublicView,

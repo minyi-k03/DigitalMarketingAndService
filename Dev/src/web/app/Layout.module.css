@@ -93,7 +93,7 @@
 }
 
 /*
- * 360px에는 로고·메뉴 3개(관리자는 4개)·로그아웃이 한 줄에 들어가지 않아 겹친다.
+ * 360px에는 로고·메뉴 4개(관리자는 5개)·로그아웃이 한 줄에 들어가지 않아 겹친다.
  * 1행에 로고와 로그아웃, 2행에 메뉴를 둔다. navLeft를 풀어 세 덩어리를 navInner에서 직접 배치한다.
  */
 @media (max-width: 560px) {
@@ -114,7 +114,8 @@
   .navLinks {
     order: 1;
     flex-basis: 100%;
-    gap: 20px;
+    flex-wrap: wrap;
+    gap: 0 16px;
   }
 
   .navLink,

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { filterCatalog, reconcileQuery, type CatalogListItem } from '../../src/web/catalog/filter';
+import {
+  CATEGORIES,
+  filterCatalog,
+  readCategory,
+  reconcileQuery,
+  type CatalogListItem,
+} from '../../src/web/catalog/filter';
 
 function item(
   id: string,
@@ -86,5 +92,20 @@ describe('검색어와 주소 쿼리 맞추기 [T26][S1]', () => {
 
   it('뒤로가기로 주소의 검색어가 다른 값으로 바뀌면 입력값을 따라간다', () => {
     expect(reconcileQuery('plus', 'naver')).toBe('naver');
+  });
+});
+
+describe('주소의 분야 값 읽기 [T26][T64]', () => {
+  it('목록에 있는 분야 값은 그대로 돌려 준다', () => {
+    for (const category of CATEGORIES) {
+      expect(readCategory(category)).toBe(category);
+    }
+  });
+
+  it('값이 없거나 모르는 값이면 전체로 본다', () => {
+    expect(readCategory(null)).toBe('ALL');
+    expect(readCategory('')).toBe('ALL');
+    expect(readCategory('xxx')).toBe('ALL');
+    expect(readCategory('ai')).toBe('ALL'); // 대소문자를 구분한다
   });
 });
