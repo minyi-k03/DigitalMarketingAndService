@@ -5,12 +5,15 @@ import { CatalogCard } from '../catalog/CatalogCard';
 import catalogStyles from '../catalog/CatalogPage.module.css';
 import { CategoryTabs } from '../catalog/CategoryTabs';
 import { readCategory, type CategoryFilter } from '../catalog/filter';
+import { useMe } from '../api/me';
+import { studentPrompt } from '../lounge/greeting';
 import { ErrorNotice } from '../ui/ErrorNotice';
 import { studentBenefitItems } from './benefits';
 import styles from './StudentPage.module.css';
 
 /** 대학생 혜택: 학교 웹메일 등 재학생 인증으로 받을 수 있는 혜택이 등록된 서비스 모음 (SPEC 스토리 5, T64) */
 export function StudentPage() {
+  const me = useMe();
   const catalog = useCatalogList();
   const [params, setParams] = useSearchParams();
   const category = readCategory(params.get('category'));
@@ -34,10 +37,8 @@ export function StudentPage() {
   return (
     <div className={catalogStyles.page}>
       <h1 className={catalogStyles.heading}>대학생 혜택</h1>
-      <p className={styles.lead}>
-        학교 웹메일(@ac.kr) 등으로 재학생 인증을 하면 받을 수 있는 혜택이에요. 인증은 각
-        서비스에서 직접 진행해요.
-      </p>
+      <p className={styles.greeting}>{studentPrompt(me.data?.nickname)}</p>
+      <p className={styles.lead}>학생이시라면 재학생 인증을 통해 혜택을 받을 수 있어요!</p>
 
       <CategoryTabs category={category} onChange={changeCategory} />
 

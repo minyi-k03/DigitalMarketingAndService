@@ -4,7 +4,7 @@ import type { CatalogItemPublicView } from '../catalog/api';
 import { CatalogCard } from '../catalog/CatalogCard';
 import catalogStyles from '../catalog/CatalogPage.module.css';
 import { ErrorNotice } from '../ui/ErrorNotice';
-import { suggestionTitle, SPONSORED_NOTICE } from './greeting';
+import { suggestionTitle } from './greeting';
 import { useFeaturedSlots, useLounge, useRecordFeaturedEvent } from './api';
 import { impressionKey, pendingImpressions, type FeaturedPlacement } from './featured-events';
 import styles from './LoungePage.module.css';
@@ -44,9 +44,6 @@ export function LoungePage() {
     <div className={catalogStyles.page}>
       <h1 className={catalogStyles.heading}>제휴 체험 라운지</h1>
       <p className={styles.greeting}>{suggestionTitle(me.data?.nickname)}</p>
-      <p className={styles.lead}>
-        {SPONSORED_NOTICE} 등록하면 안전 만료일까지 챙겨드려요.
-      </p>
 
       {lounge.isPending || slots.isPending ? (
         <ul className={catalogStyles.grid} aria-label="불러오는 중" aria-busy="true">
