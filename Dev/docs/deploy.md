@@ -18,6 +18,7 @@
 
 | 날짜 | Version ID | 내용 |
 | :--- | :--- | :--- |
+| 2026-12-04 | `e8035de2-08a1-4c92-b0e0-f3eed54ba817` | Antigravity 전체 검증(`verification-before-completion`) 반영 재배포(커밋 `dafbf73`: 로그아웃 시 비공개 캐시 초기화·비공개 화면 이탈·실패 안내, `/me` 모바일 제목 크기, 로거 `session` 마스킹). 마이그레이션 추가 없음. 배포 전 production 번들(`index-DkJ4zfe8.js`)이 `9f47836` 로컬 빌드와 같아 `74fe34a`·`81fc801`·`2ebd316`·`9f47836`은 이미 올라가 있었으나 그 배포의 Version ID는 이 표에 기록되지 않았다(롤백 대상은 `npx wrangler versions list --env production`으로 확인). 배포 후 `/api/health`·`/`·`/api/catalog` 200, 번들 `index-sQYE-pTY.js`가 로컬 빌드와 일치 |
 | 2026-12-04 | `f737891d-e14b-4008-a2f6-3789d8b9420b` | T11 로고 업로드 코드(`4512fc4`, `ec706d8`)·시드 12개 서비스 SVG 로고(`c2392da`)·T64 학생 혜택 탭(`3b22191`) 재배포. `openapi.yaml`과 `wrangler.jsonc`의 `run_worker_first`(`/logos/*`) 변경 포함, 마이그레이션 추가 없음. 직전 버전 `38b0c326-4cd4-4b96-9630-a25e5d621322`가 롤백 대상. 같은 날 원격 시드 623문장 실행(`logo_url IS NULL`인 행만 채움). 배포 후 `/service-logos/*.svg` 200과 `/api/catalog` 12개 항목의 `logoUrl` 확인. R2 버킷이 없어 로고 업로드는 503이 정상 |
 | 2026-12-04 | `38b0c326-4cd4-4b96-9630-a25e5d621322` | Antigravity 교차 검증 반영 재배포(커밋 `9052d16`: 로고 모노그램, 비로그인 공개 메뉴, API 보안 헤더). 직전 버전 `f628fc2f-05d0-4551-887a-18af9f8f0937`이 롤백 대상. 배포 후 `/api/*` 응답 헤더와 번들 해시(`index-CJyBpnNs.js`) 확인 |
 | 2026-12-04 | `f628fc2f-05d0-4551-887a-18af9f8f0937` | T32 최종 배포(커밋 `e218444`). 직전 버전 `c51456a5-7359-4798-92f7-5431b6532a72`(2026-11-20)이 롤백 대상. 같은 날 원격 시드 611문장 실행 |
