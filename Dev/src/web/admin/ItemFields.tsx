@@ -87,6 +87,8 @@ type ItemFieldsProps = {
   partners?: Partner[] | undefined;
   /** 파트너 목록 조회가 실패했으면 불러오는 중 문구 대신 오류와 다시 시도를 보인다 */
   partnersFailure?: PartnersFailure | undefined;
+  /** 검수 대기(SUBMITTED)가 아니면 소유 파트너를 바꿀 수 없다(서버가 거부). 선택 칸을 잠그고 이유를 보인다 */
+  ownerPartnerLocked?: boolean;
 };
 
 const SCORE_OPTIONS = [0, 1, 2] as const;
@@ -99,6 +101,7 @@ export function ItemFields({
   editing,
   partners,
   partnersFailure,
+  ownerPartnerLocked = false,
 }: ItemFieldsProps) {
   const invalid = (key: string) => (errors[key] ? true : undefined);
 
@@ -144,9 +147,11 @@ export function ItemFields({
               partnersFailure === undefined && partners !== undefined && partners.length > 0
             }
             hint={
-              partners?.length === 0
-                ? undefined
-                : '체험을 제공하는 파트너예요. 목록에 없으면 파트너 메뉴에서 먼저 등록해 주세요.'
+              ownerPartnerLocked
+                ? '소유 파트너는 검수 대기 상태에서만 바꿀 수 있어요.'
+                : partners?.length === 0
+                  ? undefined
+                  : '체험을 제공하는 파트너예요. 목록에 없으면 파트너 메뉴에서 먼저 등록해 주세요.'
             }
           >
             {(d) =>
@@ -173,6 +178,7 @@ export function ItemFields({
                   id="item-partner"
                   className={styles.select}
                   value={form.ownerPartnerId}
+                  disabled={ownerPartnerLocked}
                   aria-invalid={invalid('ownerPartnerId')}
                   aria-describedby={d}
                   onChange={(e) => onChange({ ownerPartnerId: e.target.value })}

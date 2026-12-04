@@ -5,7 +5,7 @@ import { newId } from '../../../platform/id';
 import type { CatalogActor, CatalogDeps } from '../deps';
 import { computeDarkPatternLevel } from '../domain/dark-pattern';
 import { diffCatalogItems } from '../domain/change-diff';
-import { canChangePublicationStatus } from '../domain/publication-status';
+import { canChangeOwnerPartner, canChangePublicationStatus } from '../domain/publication-status';
 import {
   validateCatalogItemInput,
   type CatalogItemCandidate,
@@ -117,6 +117,21 @@ export async function updateCatalogItem(
     settings.darkPatternRubric,
   );
   await assertValid(deps, merged, settings);
+
+  // T61(사용자 결정 2026-12-04): 소유 파트너는 게시 전에만 바꾼다.
+  if (
+    merged.ownerPartnerId !== before.ownerPartnerId &&
+    !canChangeOwnerPartner(before.publicationStatus)
+  ) {
+    throw new DomainError('VALIDATION_FAILED', '카탈로그 항목이 올바르지 않습니다', {
+      errors: [
+        {
+          field: 'ownerPartnerId',
+          message: '소유 파트너는 검수 대기 상태에서만 바꿀 수 있습니다',
+        },
+      ],
+    });
+  }
 
   const changes = diffCatalogItems(before, merged);
   if (changes.length === 0) return before;

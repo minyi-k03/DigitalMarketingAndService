@@ -1,4 +1,5 @@
 import type { components } from '../../shared/api-types';
+import { canChangeOwnerPartner } from './publication';
 
 type CatalogItem = components['schemas']['CatalogItem'];
 type CatalogItemInput = components['schemas']['CatalogItemInput'];
@@ -218,6 +219,17 @@ export type UpdateRequest =
   | { ok: true; body: UpdateBody }
   | { ok: false; reason: 'NO_CHANGES' }
   | { ok: false; errors: FormErrors };
+
+/**
+ * 게시 상태가 바뀐 항목(서버 응답)을 받았을 때의 폼. 검수 대기를 벗어나면 소유 파트너 칸이 잠기므로,
+ * 저장하지 않고 바꿔 둔 값을 서버 값으로 되돌린다. 그대로 두면 잠긴 칸에 미저장 값이 남아
+ * 다음 저장이 서버에서 거부된다. 다른 입력은 건드리지 않는다.
+ */
+export function syncFormAfterStatusChange(form: ItemForm, item: CatalogItem): ItemForm {
+  if (canChangeOwnerPartner(item.publicationStatus)) return form;
+  const ownerPartnerId = item.ownerPartnerId ?? '';
+  return form.ownerPartnerId === ownerPartnerId ? form : { ...form, ownerPartnerId };
+}
 
 /** 서버 항목에서 폼이 다루는 필드만 뽑는다. 빈 배열로 저장된 백업 체크리스트는 없는 것과 같다 */
 function comparableOf(item: CatalogItem): Omit<CatalogItemInput, 'kind'> {

@@ -31,6 +31,9 @@ const TRANSITIONS: Record<PublicationStatus, PublicationTransition[]> = {
   UNPUBLISHED: [],
 };
 
+/** 소유 파트너는 검수 대기(SUBMITTED)일 때만 바꿀 수 있다. 서버 `canChangeOwnerPartner`와 같은 규칙 (T61) */
+export const canChangeOwnerPartner = (status: PublicationStatus) => status === 'SUBMITTED';
+
 /** 현재 게시 상태에서 누를 수 있는 전이 버튼 */
 export function publicationTransitions(from: PublicationStatus): PublicationTransition[] {
   return TRANSITIONS[from];

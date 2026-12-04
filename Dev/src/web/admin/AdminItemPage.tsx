@@ -23,6 +23,7 @@ import {
   buildUpdateRequest,
   emptyForm,
   formFromItem,
+  syncFormAfterStatusChange,
   type FormErrors,
   type ItemForm,
   type ItemKind,
@@ -30,6 +31,7 @@ import {
 import { ItemFields, type PartnersFailure } from './ItemFields';
 import { LoadErrorNotice } from './LoadErrorNotice';
 import {
+  canChangeOwnerPartner,
   publicationLabel,
   publicationTransitions,
   type PublicationTransition,
@@ -214,13 +216,27 @@ function ItemEditor({ initial }: { initial: CatalogItem }) {
         <h2 className={styles.sectionTitle}>{current.name}</h2>
       </div>
 
-      <PublicationPanel item={current} onChanged={setCurrent} />
+      <PublicationPanel
+        item={current}
+        onChanged={(next) => {
+          setCurrent(next);
+          setForm((prev) => syncFormAfterStatusChange(prev, next));
+          setErrors((prev) =>
+            canChangeOwnerPartner(next.publicationStatus)
+              ? prev
+              : Object.fromEntries(
+                  Object.entries(prev).filter(([key]) => key !== 'ownerPartnerId'),
+                ),
+          );
+        }}
+      />
 
       <form className={sheet.form} onSubmit={submit} noValidate>
         <ItemFields
           form={form}
           errors={errors}
           editing
+          ownerPartnerLocked={!canChangeOwnerPartner(current.publicationStatus)}
           {...partnerChoices}
           onChange={(patch) => {
             setMessage(null);

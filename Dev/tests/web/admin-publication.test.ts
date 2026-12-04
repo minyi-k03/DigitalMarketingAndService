@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canChangeOwnerPartner,
   countAwaitingReview,
   filterByPublication,
   publicationLabel,
@@ -58,5 +59,14 @@ describe('관리 목록 게시 상태 거르기 [T61][S35]', () => {
   it('검수 대기 개수를 센다', () => {
     expect(countAwaitingReview(rows)).toBe(2);
     expect(countAwaitingReview([])).toBe(0);
+  });
+});
+
+describe('소유 파트너 변경 가능 여부 [T61][S35]', () => {
+  it('검수 대기(SUBMITTED)일 때만 바꿀 수 있다', () => {
+    expect(canChangeOwnerPartner('SUBMITTED')).toBe(true);
+    expect(canChangeOwnerPartner('PUBLISHED')).toBe(false);
+    expect(canChangeOwnerPartner('REJECTED')).toBe(false);
+    expect(canChangeOwnerPartner('UNPUBLISHED')).toBe(false);
   });
 });

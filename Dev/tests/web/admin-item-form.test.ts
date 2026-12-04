@@ -6,6 +6,7 @@ import {
   emptyForm,
   formFromItem,
   mapServerFieldErrors,
+  syncFormAfterStatusChange,
   type ItemForm,
 } from '../../src/web/admin/item-form';
 
@@ -458,5 +459,38 @@ describe('SponsoredTrial 대리 제출 폼 [T61][S35]', () => {
     expect(result.ok).toBe(false);
     if (result.ok || !('errors' in result)) return;
     expect(Object.keys(result.errors).sort()).toEqual(['ownerPartnerId', 'signupUrl']);
+  });
+});
+
+describe('게시 상태 변경 뒤 폼 동기화 [T61][S35]', () => {
+  const edited = (patch: Partial<ItemForm> = {}): ItemForm => ({
+    ...formFromItem(sponsored),
+    ownerPartnerId: 'partner-2', // 저장하지 않고 바꾼 값
+    name: '고치는 중인 이름',
+    ...patch,
+  });
+
+  it('검수 대기를 벗어나면 저장하지 않은 소유 파트너를 서버 값으로 되돌리고 다른 입력은 둔다', () => {
+    const published: CatalogItem = { ...sponsored, publicationStatus: 'PUBLISHED' };
+
+    const form = syncFormAfterStatusChange(edited(), published);
+
+    expect(form.ownerPartnerId).toBe('partner-1');
+    expect(form.name).toBe('고치는 중인 이름');
+  });
+
+  it('되돌린 폼으로 저장하면 소유 파트너를 요청에 싣지 않는다', () => {
+    const rejected: CatalogItem = { ...sponsored, publicationStatus: 'REJECTED' };
+
+    const form = syncFormAfterStatusChange(edited(), rejected);
+    const request = buildUpdateRequest(rejected, form, { markVerified: false });
+
+    expect(request.ok && request.body.changes).toEqual({ name: '고치는 중인 이름' });
+  });
+
+  it('여전히 검수 대기이면(조회만 갱신된 경우) 입력을 그대로 둔다', () => {
+    const form = edited();
+
+    expect(syncFormAfterStatusChange(form, sponsored)).toBe(form);
   });
 });

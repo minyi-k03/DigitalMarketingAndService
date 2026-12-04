@@ -365,6 +365,86 @@ describe('CM 카탈로그 수정과 변경 이력 [S47][T09]', () => {
   });
 });
 
+describe('CM 소유 파트너 변경은 게시 전(SUBMITTED)까지만 [S35][T61]', () => {
+  it('SUBMITTED 항목은 소유 파트너를 바꿀 수 있고 이력에 남는다', async () => {
+    const { catalog } = setup();
+    const item = await createSubmitted(catalog);
+    const otherPartner = `partner-${crypto.randomUUID()}`;
+    await insertPartner(otherPartner);
+
+    const updated = await catalog.updateCatalogItem(operator, item.id, {
+      changes: { ownerPartnerId: otherPartner },
+    });
+
+    expect(updated.ownerPartnerId).toBe(otherPartner);
+    const [latest] = await catalog.listChangeLogs(item.id);
+    expect(latest?.changes).toEqual([
+      { field: 'ownerPartnerId', before: item.ownerPartnerId, after: otherPartner },
+    ]);
+  });
+
+  it.each(['PUBLISHED', 'REJECTED', 'UNPUBLISHED'] as const)(
+    '%s 이후에는 소유 파트너를 바꾸면 VALIDATION_FAILED이고 아무것도 바뀌지 않는다',
+    async (status) => {
+      const { catalog } = setup();
+      const item = await createSubmitted(catalog);
+      const otherPartner = `partner-${crypto.randomUUID()}`;
+      await insertPartner(otherPartner);
+      if (status === 'UNPUBLISHED') {
+        await catalog.changePublicationStatus(operator, item.id, 'PUBLISHED');
+      }
+      await catalog.changePublicationStatus(operator, item.id, status);
+      const before = await catalog.getAdminCatalogItem(item.id);
+      const logCount = (await catalog.listChangeLogs(item.id)).length;
+
+      await expect(
+        catalog.updateCatalogItem(operator, item.id, {
+          changes: { ownerPartnerId: otherPartner },
+        }),
+      ).rejects.toMatchObject({
+        code: 'VALIDATION_FAILED',
+        extensions: { errors: [expect.objectContaining({ field: 'ownerPartnerId' })] },
+      });
+
+      expect(await catalog.getAdminCatalogItem(item.id)).toEqual(before);
+      expect(await catalog.listChangeLogs(item.id)).toHaveLength(logCount);
+    },
+  );
+
+  it('항상 PUBLISHED인 GUARDED_SERVICE에 소유 파트너를 지정하는 것도 거부한다', async () => {
+    const { catalog } = setup();
+    const item = await catalog.createCatalogItem(operator, catalogInput());
+    const partnerId = `partner-${crypto.randomUUID()}`;
+    await insertPartner(partnerId);
+
+    await expect(
+      catalog.updateCatalogItem(operator, item.id, { changes: { ownerPartnerId: partnerId } }),
+    ).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+      extensions: { errors: [expect.objectContaining({ field: 'ownerPartnerId' })] },
+    });
+    expect(await catalog.getAdminCatalogItem(item.id)).toEqual(item);
+  });
+
+  it('게시 뒤에도 소유 파트너를 그대로 두면 다른 필드는 계속 고칠 수 있다', async () => {
+    const { catalog } = setup();
+    const item = await createSubmitted(catalog);
+    await catalog.changePublicationStatus(operator, item.id, 'PUBLISHED');
+
+    const updated = await catalog.updateCatalogItem(operator, item.id, {
+      changes: {
+        ownerPartnerId: item.ownerPartnerId as string,
+        signupUrl: 'https://partner.example.com/new-signup',
+      },
+    });
+
+    expect(updated).toMatchObject({
+      ownerPartnerId: item.ownerPartnerId,
+      signupUrl: 'https://partner.example.com/new-signup',
+    });
+  });
+});
+
 describe('CM 관리용 카탈로그 목록 [S38][T09]', () => {
   it('모든 게시 상태를 보여 주고 publicationStatus로 걸러낼 수 있다', async () => {
     const { catalog } = setup();
