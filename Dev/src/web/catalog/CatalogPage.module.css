@@ -239,6 +239,13 @@
   overflow-wrap: anywhere;
 }
 
+.adTag {
+  margin-left: 8px;
+  padding: 0 6px;
+  font-size: 12px;
+  vertical-align: 2px;
+}
+
 .meta {
   color: var(--color-ink-soft);
   font-size: 13.5px;

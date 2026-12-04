@@ -34,7 +34,12 @@ export function CatalogCard({
         <div className={styles.cardHead}>
           <Logo item={item} muted={stopped} />
           <div className={styles.cardTitle}>
-            <p className={styles.name}>{item.name}</p>
+            <p className={styles.name}>
+              {item.name}
+              {item.kind === 'SPONSORED_TRIAL' ? (
+                <span className={`${ticket.tag} ${styles.adTag}`}>광고</span>
+              ) : null}
+            </p>
             <p className={styles.meta}>
               {categoryLabel(item.serviceCategory)}
               <b>월 {won(item.monthlyPrice)}</b>

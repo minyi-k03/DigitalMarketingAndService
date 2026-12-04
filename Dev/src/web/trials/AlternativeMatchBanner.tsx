@@ -1,5 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { useMe } from '../api/me';
 import { CatalogCard } from '../catalog/CatalogCard';
+import { suggestionTitle, SPONSORED_NOTICE } from '../lounge/greeting';
 import { useAlternativeMatch, useRecordFeaturedEvent } from '../lounge/api';
 import buttons from '../ui/buttons.module.css';
 import styles from './AlternativeMatchBanner.module.css';
@@ -13,6 +15,7 @@ import type { TrialRecordView } from './api';
  */
 export function AlternativeMatchBanner({ record }: { record: TrialRecordView }) {
   const queryClient = useQueryClient();
+  const me = useMe();
   const eligible = shouldRequestAlternativeMatch(record, new Date());
   const match = useAlternativeMatch(record.id, eligible);
   const { mutate } = useRecordFeaturedEvent();
@@ -24,8 +27,8 @@ export function AlternativeMatchBanner({ record }: { record: TrialRecordView }) 
     <section className={styles.banner} aria-label="같은 분야의 제휴 체험 소개">
       <header className={styles.head}>
         <div>
-          <h2 className={styles.title}>이런 체험은 어때요?</h2>
-          <p className={styles.sub}>같은 분야의 제휴 체험이에요. 등록하면 똑같이 챙겨드려요.</p>
+          <h2 className={styles.title}>{suggestionTitle(me.data?.nickname)}</h2>
+          <p className={styles.sub}>{SPONSORED_NOTICE} 등록하면 똑같이 챙겨드려요.</p>
         </div>
         <button
           type="button"
