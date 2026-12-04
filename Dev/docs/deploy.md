@@ -12,12 +12,13 @@
 | Secrets | `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `SESSION_SIGNING_KEY`, `KAKAO_TOKEN_ENCRYPTION_KEY` (`src/worker/env.ts`의 필수 4개와 일치) |
 | Cron | `*/10 * * * *`(알림 발송), `10 15 * * *`(`MISSED_BILLED` 배치) |
 | 환경·알림 | `APP_ENV=production`, `NOTIFICATION_MODE=kakao_memo`, `APP_ORIGIN=https://subcut.june18806.workers.dev` |
-| R2 | 없음(무료 플랜 조건으로 보류, 코드는 `BLOBS`를 쓰지 않는다) |
+| R2 | 없음(무료 플랜 조건으로 보류). 코드(T11)는 선택 바인딩 `BLOBS`를 참조하지만, 바인딩이 없으면 로고 업로드·`/logos/*` 조회만 503을 반환하고 나머지 기능은 영향이 없다(`src/worker/index.ts`). 쓰기로 하면 버킷 생성 후 `wrangler.jsonc`의 `env.production`에 `r2_buckets`(binding `BLOBS`)를 넣는다 |
 
 ## 배포 이력
 
 | 날짜 | Version ID | 내용 |
 | :--- | :--- | :--- |
+| 2026-12-04 | `f737891d-e14b-4008-a2f6-3789d8b9420b` | T11 로고 업로드 코드(`4512fc4`, `ec706d8`)·시드 12개 서비스 SVG 로고(`c2392da`)·T64 학생 혜택 탭(`3b22191`) 재배포. `openapi.yaml`과 `wrangler.jsonc`의 `run_worker_first`(`/logos/*`) 변경 포함, 마이그레이션 추가 없음. 직전 버전 `38b0c326-4cd4-4b96-9630-a25e5d621322`가 롤백 대상. 같은 날 원격 시드 623문장 실행(`logo_url IS NULL`인 행만 채움). 배포 후 `/service-logos/*.svg` 200과 `/api/catalog` 12개 항목의 `logoUrl` 확인. R2 버킷이 없어 로고 업로드는 503이 정상 |
 | 2026-12-04 | `38b0c326-4cd4-4b96-9630-a25e5d621322` | Antigravity 교차 검증 반영 재배포(커밋 `9052d16`: 로고 모노그램, 비로그인 공개 메뉴, API 보안 헤더). 직전 버전 `f628fc2f-05d0-4551-887a-18af9f8f0937`이 롤백 대상. 배포 후 `/api/*` 응답 헤더와 번들 해시(`index-CJyBpnNs.js`) 확인 |
 | 2026-12-04 | `f628fc2f-05d0-4551-887a-18af9f8f0937` | T32 최종 배포(커밋 `e218444`). 직전 버전 `c51456a5-7359-4798-92f7-5431b6532a72`(2026-11-20)이 롤백 대상. 같은 날 원격 시드 611문장 실행 |
 

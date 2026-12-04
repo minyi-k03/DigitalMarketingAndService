@@ -9,6 +9,13 @@
   padding: 8px 24px 64px;
 }
 
+.heading {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* 기본 규칙보다 뒤에 둬야 좁은 화면에서 덮어쓴다(같은 우선순위는 나중 선언이 이긴다) */
 @media (max-width: 560px) {
   .page {
     padding: 4px 16px 48px;
@@ -17,12 +24,6 @@
   .heading {
     font-size: 24px;
   }
-}
-
-.heading {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
 }
 
 .list {

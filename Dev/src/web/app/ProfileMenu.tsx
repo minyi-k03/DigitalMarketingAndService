@@ -6,6 +6,8 @@ import styles from './ProfileMenu.module.css';
 type ProfileMenuProps = {
   nickname: string | undefined;
   loggingOut: boolean;
+  /** 로그아웃 요청이 실패했다(네트워크 끊김 등). 메뉴 안에 다시 시도 안내를 띄운다 */
+  logoutFailed: boolean;
   onLogout: () => void;
 };
 
@@ -14,7 +16,7 @@ type ProfileMenuProps = {
  * 열린 채로 화면이 바뀌면 닫히도록 '어느 경로에서 열었는지'를 저장한다(효과로 상태를 되돌리지 않기 위해).
  * 바깥을 누르거나 Esc를 누르면 닫히고, Esc는 포커스를 프로필 버튼으로 돌려 준다.
  */
-export function ProfileMenu({ nickname, loggingOut, onLogout }: ProfileMenuProps) {
+export function ProfileMenu({ nickname, loggingOut, logoutFailed, onLogout }: ProfileMenuProps) {
   const { pathname } = useLocation();
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
@@ -67,6 +69,11 @@ export function ProfileMenu({ nickname, loggingOut, onLogout }: ProfileMenuProps
           <button type="button" className={styles.item} disabled={loggingOut} onClick={onLogout}>
             로그아웃
           </button>
+          {logoutFailed ? (
+            <p className={styles.error} role="alert">
+              로그아웃하지 못했어요. 잠시 후 다시 눌러 주세요.
+            </p>
+          ) : null}
         </div>
       ) : null}
     </div>

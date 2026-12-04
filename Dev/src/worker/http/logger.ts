@@ -4,7 +4,7 @@ export interface Logger {
 }
 
 // 전화번호·카카오 ID·토큰·세션·쿠키는 로그에 남기지 않는다 (AGENTS.md §6, architecture §9)
-const SENSITIVE_KEY = /phone|kakao|token|cookie|authorization|secret|password/i;
+const SENSITIVE_KEY = /phone|kakao|token|session|cookie|authorization|secret|password/i;
 const MAX_DEPTH = 6;
 
 export function redact(value: unknown, depth = 0): unknown {

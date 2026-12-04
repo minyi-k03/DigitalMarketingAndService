@@ -257,7 +257,7 @@ describe('HTTP 골격: Origin 확인 [SPEC §15][T04]', () => {
 });
 
 describe('HTTP 골격: PII 마스킹 로거 [SPEC §15][T04]', () => {
-  it('phone·kakaoId·token·cookie 계열 키는 값을 지운다', () => {
+  it('phone·kakaoId·token·session·cookie 계열 키는 값을 지운다', () => {
     const masked = redact({
       phoneNumber: '010-1234-5678',
       kakaoId: '12345',
@@ -266,6 +266,7 @@ describe('HTTP 골격: PII 마스킹 로거 [SPEC §15][T04]', () => {
       cookie: 'sc_session=zzz',
       headers: { Authorization: 'Bearer x', accept: 'json' },
       list: [{ sessionToken: 't' }],
+      sessionId: 'sid',
       path: '/api/health',
     });
 
@@ -277,6 +278,7 @@ describe('HTTP 골격: PII 마스킹 로거 [SPEC §15][T04]', () => {
       cookie: '[REDACTED]',
       headers: { Authorization: '[REDACTED]', accept: 'json' },
       list: [{ sessionToken: '[REDACTED]' }],
+      sessionId: '[REDACTED]',
       path: '/api/health',
     });
   });

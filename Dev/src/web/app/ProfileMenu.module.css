@@ -80,6 +80,12 @@
   cursor: not-allowed;
 }
 
+.error {
+  padding: 4px 12px 8px;
+  font-size: 14px;
+  color: var(--color-alarm-text);
+}
+
 .chevron {
   color: var(--color-ink-faint);
 }
