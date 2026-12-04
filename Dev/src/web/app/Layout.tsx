@@ -25,24 +25,25 @@ export function Layout() {
               <BrandMark />
               구독컷
             </Link>
-            {me.data ? (
-              <nav className={styles.navLinks} aria-label="주요 메뉴">
-                <NavLink to="/" end className={styles.navLink}>
-                  무료체험
-                </NavLink>
-                <NavLink to="/lounge" className={styles.navLink}>
-                  제휴 체험
-                </NavLink>
+            {/* 카탈로그·라운지는 비로그인에도 열린 공개 화면이라 메뉴도 항상 보인다 */}
+            <nav className={styles.navLinks} aria-label="주요 메뉴">
+              <NavLink to="/" end className={styles.navLink}>
+                무료체험
+              </NavLink>
+              <NavLink to="/lounge" className={styles.navLink}>
+                제휴 체험
+              </NavLink>
+              {me.data ? (
                 <NavLink to="/trials" className={styles.navLink}>
                   내 체험
                 </NavLink>
-                {adminAccess(me.data) === 'OK' ? (
-                  <NavLink to="/admin" className={styles.navLink}>
-                    관리
-                  </NavLink>
-                ) : null}
-              </nav>
-            ) : null}
+              ) : null}
+              {me.data && adminAccess(me.data) === 'OK' ? (
+                <NavLink to="/admin" className={styles.navLink}>
+                  관리
+                </NavLink>
+              ) : null}
+            </nav>
           </div>
           <div className={styles.actions}>
             {me.data ? (

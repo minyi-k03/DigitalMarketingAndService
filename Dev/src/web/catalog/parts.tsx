@@ -1,4 +1,5 @@
 import { difficultyLabel, type Tone } from './labels';
+import { monogramOf } from './monogram';
 import type { CatalogItemPublicView } from './api';
 import ticket from '../ui/ticket.module.css';
 import styles from './parts.module.css';
@@ -21,7 +22,7 @@ export function Logo({ item, size = 'md', muted = false }: LogoProps) {
   }
   return (
     <span className={className} aria-hidden="true">
-      {item.name.charAt(0)}
+      {monogramOf(item.name)}
     </span>
   );
 }

@@ -290,3 +290,36 @@ describe('HTTP 골격: PII 마스킹 로거 [SPEC §15][T04]', () => {
     expect(JSON.stringify(logs)).not.toContain('secret-oauth-code');
   });
 });
+
+describe('HTTP 골격: 기본 보안 응답 헤더 [SPEC §15][Antigravity 교차 검증]', () => {
+  const EXPECTED = {
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'DENY',
+  };
+
+  it('정상 응답에 붙는다', async () => {
+    const { app } = buildApp();
+
+    const res = await app.request(`${ORIGIN}/api/_test/domain-error?code=NOT_FOUND`);
+
+    for (const [name, value] of Object.entries(EXPECTED)) expect(res.headers.get(name)).toBe(value);
+  });
+
+  it('404·401·500 problem+json 응답에도 붙는다', async () => {
+    const { app } = buildApp();
+
+    const responses = await Promise.all([
+      app.request(`${ORIGIN}/api/nope`),
+      app.request(`${ORIGIN}/api/me/trials`),
+      app.request(`${ORIGIN}/api/_test/boom`),
+    ]);
+
+    expect(responses.map((r) => r.status)).toContain(500);
+    for (const res of responses) {
+      for (const [name, value] of Object.entries(EXPECTED)) {
+        expect(res.headers.get(name)).toBe(value);
+      }
+    }
+  });
+});

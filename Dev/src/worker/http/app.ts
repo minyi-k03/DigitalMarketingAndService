@@ -7,6 +7,7 @@ import type { AppEnv } from './app-env';
 import type { AppDeps } from './deps';
 import { checkOrigin } from './middleware/origin';
 import { requestLog } from './middleware/request-log';
+import { securityHeaders } from './middleware/security-headers';
 import { requireRole } from './middleware/role';
 import { requireSession } from './middleware/session';
 import { INTERNAL_ERROR_PROBLEM, PROBLEM_CONTENT_TYPE, toProblem } from './problem';
@@ -32,6 +33,7 @@ function problemResponse(c: Context, body: { status: number }) {
 export function createApp(deps: AppDeps) {
   const app = new Hono<AppEnv>();
 
+  app.use('*', securityHeaders());
   app.use('*', requestLog(deps));
   app.use('/api/*', checkOrigin());
   app.use('/auth/*', checkOrigin());

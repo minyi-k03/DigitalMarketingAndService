@@ -12,8 +12,8 @@
 
 | 경로 | 내용 |
 | :--- | :--- |
-| `SPEC.md` | 요구사항 명세서 v1.11 (최우선 기준 문서) |
-| `Glossary.md` | 도메인 용어집 v1.4 및 `ADR-0001`~`ADR-0005` 요약 |
+| `docs/SPEC.md` | 요구사항 명세서 v1.11 (최우선 기준 문서) |
+| `docs/Glossary.md` | 도메인 용어집 v1.4 및 `ADR-0001`~`ADR-0005` 요약 |
 | `CLAUDE.md` | Claude Code 세션에서 `@AGENTS.md`를 자동 로드하는 래퍼 |
 | `skills-lock.json` | 프로젝트 Skill의 출처·해시 기록(커밋 대상). Skill 파일(`.agents/skills/`)은 커밋하지 않고 이 파일로 복원한다(§5) |
 | `api/openapi.yaml` | HTTP 엔드포인트 및 RFC 9457 `problem+json` 오류 응답 규격 (`D-06` 확정) |
@@ -24,7 +24,7 @@
 | `../목업html/`, `../시장분석,사용자분석/`, `../index*.html` | 이전 정적 목업·기획 자료. 구독컷 애플리케이션 구현 코드가 아니다 |
 
 - **Git**: 저장소 루트는 상위 폴더 `디지털창업서비스기획과마케팅/`이고 구독컷 개발 폴더는 `Dev/`다. 작업 때마다 `git status`로 상태를 확인한다.
-- **기술 스택 및 개발 환경** (`SPEC.md` §17, `ADR-0008` 확정): Cloudflare Workers(단일 워커에서 API + 정적 자산 제공), TypeScript, React + Vite SPA(`D-07`), Hono, zod, Cloudflare D1, Cloudflare R2, Cron Trigger(10분 주기 알림 발송, 매일 15:10 UTC `MISSED_BILLED` 배치). 발표(2026-12-09) 전까지 Cloudflare production 환경에 최종 배포하는 것이 필수다(`docs/implementation-plan.md` §7, T32). Phase 0(설계·계약)과 T01~T04(스캐폴드·shared kernel·마이그레이션 0001·HTTP 골격)가 완료된 상태다. 진행 상태는 `docs/tasks.md`를 따른다.
+- **기술 스택 및 개발 환경** (`SPEC.md` §17, `ADR-0008` 확정): Cloudflare Workers(단일 워커에서 API + 정적 자산 제공), TypeScript, React + Vite SPA(`D-07`), Hono, zod, Cloudflare D1, Cloudflare R2, Cron Trigger(10분 주기 알림 발송, 매일 15:10 UTC `MISSED_BILLED` 배치). 발표(2026-12-09) 전까지 Cloudflare production 환경에 최종 배포하는 것이 필수다(`docs/implementation-plan.md` §7, T32). 2026-12-04에 production 최종 배포(T32)를 마쳤고, 발표용 범위의 TASK가 구현·배포된 상태다. 보류 TASK(T11·T12·T24·T29·T31)와 현재 진행 상태는 `docs/tasks.md`·`docs/progress.md`를 따른다.
 
 ## 2. Source of Truth
 
